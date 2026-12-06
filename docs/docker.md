@@ -61,4 +61,7 @@ The container works with `--read-only` (add `--tmpfs /tmp`).
 
 ## Docker Hub description
 
-Use this section as the Docker Hub repository description (updated by hand at each release, see [release.md](release.md)): "seetok — see the tokens your AI coding tools use. 100% local dashboard of token usage and estimated cost for Claude Code, OpenCode and Cursor. Reads the tools' files read-only; no telemetry. GPL-3.0-only. Source: <https://github.com/aeciopires/seetok>."
+Update both fields by hand on Docker Hub at each release (see [release.md](release.md)):
+
+- **Short description** (at most 100 characters): `See the tokens your AI coding tools use: local dashboard of usage and estimated cost.`
+- **Full description (README)**: paste [dockerhub-readme.md](dockerhub-readme.md). It uses absolute links because Docker Hub does not resolve paths relative to the repository; update the version in its tags and examples.
