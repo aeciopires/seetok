@@ -50,6 +50,6 @@ jobs:
         with:
           fetch-depth: 0
       - name: Install mise tools
-        uses: jdx/mise-action@v3
+        uses: jdx/mise-action@v5
       - name: make ci (Docker-first, pinned images)
         run: make install-deps ci
