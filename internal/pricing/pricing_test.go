@@ -366,9 +366,18 @@ func TestStoreUserLayerAndCorruptCache(t *testing.T) {
 func FuzzParseFile(f *testing.F) {
 	f.Add(string(pricing.Embedded()))
 	f.Add("entries: []")
+	f.Add("entries: !00 00")
 	f.Fuzz(func(t *testing.T, s string) {
 		_, _, _ = pricing.ParseFile([]byte(s), pricing.LayerUser)
 	})
+}
+
+// TestParseFileDecoderPanic: a decoder panic (go-yaml v1.19.2 on a custom
+// tag over a sequence) becomes an error instead of crashing the binary.
+func TestParseFileDecoderPanic(t *testing.T) {
+	if _, _, err := pricing.ParseFile([]byte("entries: !00 00"), pricing.LayerUser); err == nil {
+		t.Fatal("want an error")
+	}
 }
 
 // TestMarshalRoundTrip: the published file survives a write and a read with

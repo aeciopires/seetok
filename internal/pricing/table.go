@@ -11,6 +11,7 @@ import (
 	"crypto/sha256"
 	_ "embed"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -133,8 +134,8 @@ func Embedded() []byte { return embeddedYAML }
 
 // ParseFile parses a price file strictly and converts it to entries.
 func ParseFile(data []byte, layer string) (File, []Entry, error) {
-	var f File
-	if err := yaml.UnmarshalWithOptions(data, &f, yaml.Strict(), yaml.DisallowUnknownField()); err != nil {
+	f, err := unmarshalFile(data)
+	if err != nil {
 		return f, nil, err
 	}
 	entries := make([]Entry, 0, len(f.Entries))
@@ -146,6 +147,23 @@ func ParseFile(data []byte, layer string) (File, []Entry, error) {
 		entries = append(entries, e)
 	}
 	return f, entries, nil
+}
+
+// errMalformedFile is returned when the YAML decoder panics on hostile input
+// (go-yaml v1.19.2 dereferences nil on a custom tag over a sequence, e.g.
+// "entries: !00 00"). The panic value is not included: it may echo the input.
+var errMalformedFile = errors.New("malformed price file")
+
+// unmarshalFile decodes a price file strictly and turns a decoder panic into
+// errMalformedFile, so a bad user or fetched file never crashes the binary.
+func unmarshalFile(data []byte) (f File, err error) {
+	defer func() {
+		if recover() != nil {
+			f, err = File{}, errMalformedFile
+		}
+	}()
+	err = yaml.UnmarshalWithOptions(data, &f, yaml.Strict(), yaml.DisallowUnknownField())
+	return f, err
 }
 
 func parseOpt(s string) (*int64, error) {
