@@ -17,6 +17,32 @@ seetok doctor --json   # for an issue (contains no prompts or code)
 
 It shows every path probed and where it came from, whether each tool seems installed, the detected format, event counts, skipped records by reason, the catalog health, the price table and its refresh state, the currency rate and the network mode.
 
+Every check line starts with a status tag, and a summary closes the report:
+
+| Tag | Meaning |
+|-----|---------|
+| `[OK]` | the check passed |
+| `[WARN]` | works, but something needs attention (see "What to do" at the end) |
+| `[ERROR]` | broken: an unreadable catalog, an unsupported format, a permission error |
+| `[MISSING]` | not there yet: no catalog before the first run, a tool with no data location |
+| `[INFO]` | details: catalog counters, price layers, skipped records, unused alternative paths |
+
+```text
+Catalog
+[OK]      ~/seetok/catalog.db
+[INFO]      integrity: ok, schema: 1, events: 1234, rollup mismatches: 0
+
+Collectors
+[OK]      Claude Code [claude-code]: installed (binary in PATH)
+[OK]        path ~/.claude/projects (default)
+[INFO]      path ~/.config/claude/projects (default): not found, another location is used
+[MISSING] Cursor [cursor]: not installed (no data location found)
+
+Summary: 9 ok, 1 warning(s), 0 error(s), 1 missing
+```
+
+`seetok doctor --json` is unchanged and has no tags.
+
 ## Common situations
 
 | Symptom | Cause | What to do |

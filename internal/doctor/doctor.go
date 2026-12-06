@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -212,66 +213,166 @@ func Run(ctx context.Context, in Inputs) Report {
 	return r
 }
 
-// WriteText prints the report for humans.
+// Status tags printed at the start of every check line of the text report.
+const (
+	TagOK      = "[OK]"
+	TagWarn    = "[WARN]"
+	TagError   = "[ERROR]"
+	TagMissing = "[MISSING]"
+	TagInfo    = "[INFO]"
+)
+
+// textReport writes tagged lines and counts the tags for the summary.
+type textReport struct {
+	w      io.Writer
+	counts map[string]int
+}
+
+// check prints "<tag> <indent><message>" with the tags aligned in one column.
+func (t *textReport) check(tag string, depth int, f string, a ...any) {
+	t.counts[tag]++
+	fmt.Fprintf(t.w, "%-9s %s%s\n", tag, strings.Repeat("  ", depth), fmt.Sprintf(f, a...))
+}
+
+func (t *textReport) line(f string, a ...any) { fmt.Fprintf(t.w, f+"\n", a...) }
+
+// WriteText prints the report for humans: one line per check, starting with
+// [OK], [WARN], [ERROR], [MISSING] or [INFO], and a summary at the end.
 func WriteText(w io.Writer, r Report) {
-	p := func(f string, a ...any) { fmt.Fprintf(w, f+"\n", a...) }
-	p("seetok %s (%s, %s/%s, %s)", r.Version.Version, r.Version.Commit, r.Version.OS, r.Version.Arch, r.Version.GoVersion)
-	p("")
-	p("Data directory: %s", r.DataDir.Path)
-	p("Catalog: %s (exists: %v)", r.Catalog.Path, r.Catalog.Exists)
-	if v := r.Catalog.Verify; v != nil {
-		p("  integrity: %s, schema: %d, events: %d, rollup mismatches: %d", v.Integrity, v.SchemaVersion, v.Events, v.RollupMismatch)
+	t := &textReport{w: w, counts: map[string]int{}}
+	t.line("seetok %s (%s, %s/%s, %s)", r.Version.Version, r.Version.Commit, r.Version.OS, r.Version.Arch, r.Version.GoVersion)
+
+	t.line("")
+	t.line("Data directory")
+	switch d := r.DataDir; {
+	case !d.Exists:
+		t.check(TagMissing, 0, "%s (created on the first run)", d.Path)
+	case len(d.Mode) == 10 && d.Mode[4:] != "------":
+		t.check(TagWarn, 0, "%s (mode %s, readable by other users)", d.Path, d.Mode)
+	default:
+		t.check(TagOK, 0, "%s (mode %s)", d.Path, d.Mode)
 	}
-	if r.Catalog.Error != "" {
-		p("  error: %s", r.Catalog.Error)
+
+	t.line("")
+	t.line("Catalog")
+	c := r.Catalog
+	switch {
+	case !c.Exists:
+		t.check(TagMissing, 0, "%s (not created yet: run seetok to collect)", c.Path)
+	case c.Error != "":
+		t.check(TagError, 0, "%s: %s", c.Path, c.Error)
+	case c.Verify != nil && !c.Verify.OK():
+		t.check(TagError, 0, "%s: verify failed", c.Path)
+	default:
+		t.check(TagOK, 0, "%s", c.Path)
 	}
-	if !r.Catalog.OldestEvent.IsZero() {
-		p("  events from %s to %s", r.Catalog.OldestEvent.Format(time.RFC3339), r.Catalog.NewestEvent.Format(time.RFC3339))
+	if v := c.Verify; v != nil {
+		t.check(TagInfo, 1, "integrity: %s, schema: %d, events: %d, rollup mismatches: %d", v.Integrity, v.SchemaVersion, v.Events, v.RollupMismatch)
 	}
-	p("")
+	if !c.OldestEvent.IsZero() {
+		t.check(TagInfo, 1, "events from %s to %s", c.OldestEvent.Format(time.RFC3339), c.NewestEvent.Format(time.RFC3339))
+	}
+
+	t.line("")
+	t.line("Collectors")
 	for _, c := range r.Collectors {
-		inst := "not installed"
-		if c.Installed.Installed {
-			inst = "installed (" + c.Installed.Evidence + ")"
+		anyFound := slices.ContainsFunc(c.Paths, func(p PathInfo) bool { return p.Exists })
+		switch {
+		case !c.Enabled:
+			t.check(TagInfo, 0, "%s [%s]: disabled", c.Name, c.ID)
+		case c.Installed.Installed:
+			t.check(TagOK, 0, "%s [%s]: installed (%s)", c.Name, c.ID, c.Installed.Evidence)
+		case anyFound:
+			t.check(TagOK, 0, "%s [%s]: data found (the tool itself was not detected on this machine)", c.Name, c.ID)
+		default:
+			t.check(TagMissing, 0, "%s [%s]: not installed (no data location found)", c.Name, c.ID)
 		}
-		p("%s [%s] enabled: %v, %s", c.Name, c.ID, c.Enabled, inst)
 		for _, pi := range c.Paths {
-			mark := "missing"
-			if pi.Exists {
-				mark = "found"
+			switch {
+			case pi.Exists:
+				t.check(TagOK, 1, "path %s (%s)", pi.Path, pi.Origin)
+			case anyFound || !c.Enabled:
+				t.check(TagInfo, 1, "path %s (%s): not found, another location is used", pi.Path, pi.Origin)
+			default:
+				t.check(TagMissing, 1, "path %s (%s)", pi.Path, pi.Origin)
 			}
-			p("  path %-60s %-8s (%s)", pi.Path, mark, pi.Origin)
 		}
 		for _, s := range c.Sources {
-			p("  source %s: %s%s, format %s, tool version %s, %d events, last collection %s", s.Path, s.Status, suffix(s.Detail),
+			t.check(sourceTag(model.SourceStatus(s.Status)), 1, "source %s: %s%s, format %s, tool version %s, %d events, last collection %s", s.Path, s.Status, suffix(s.Detail),
 				dash(s.Format), dash(s.ToolVersion), s.Events, when(s.LastSeen))
 			for _, k := range sortedKeys(s.Skipped) {
-				p("    skipped %-32s %d", k, s.Skipped[k])
+				t.check(TagInfo, 2, "skipped %-32s %d", k, s.Skipped[k])
 			}
 		}
 	}
-	p("")
-	p("Price table: %s", r.Prices.Version)
+
+	t.line("")
+	t.line("Price table")
+	if r.Prices.Error != "" {
+		t.check(TagError, 0, "price table: %s", r.Prices.Error)
+	} else {
+		t.check(TagOK, 0, "version %s", r.Prices.Version)
+	}
 	for _, l := range r.Prices.Layers {
-		p("  layer %-8s %d entries  %s", l.Name, l.Entries, l.Source)
+		t.check(TagInfo, 1, "layer %-8s %d entries  %s", l.Name, l.Entries, l.Source)
 	}
 	pub := r.Prices.Published
-	p("  published table %s (%s), last download %s, last attempt %s%s", pub.Version, pub.Source, when(pub.DownloadedAt), when(pub.LastAttempt), suffix(pub.LastError))
+	pubTag := TagOK
+	if pub.LastError != "" {
+		pubTag = TagWarn
+	} else if pub.DownloadedAt.IsZero() {
+		pubTag = TagInfo
+	}
+	t.check(pubTag, 0, "published table %s (%s), last download %s, last attempt %s%s", dash(pub.Version), dash(pub.Source), when(pub.DownloadedAt), when(pub.LastAttempt), suffix(pub.LastError))
 	for _, u := range r.Prices.Unknown {
-		p("  unknown price: %s", u)
+		t.check(TagWarn, 0, "unknown price: %s", u)
 	}
-	p("")
-	if r.Currency.Rate != nil {
-		p("Currency: 1 USD = %s %s (%s, as of %s)", r.Currency.Rate.PerUSD, r.Currency.Rate.Code, r.Currency.Rate.Source, when(r.Currency.Rate.AsOf))
+
+	t.line("")
+	t.line("Currency")
+	switch cur := r.Currency; {
+	case cur.Rate != nil:
+		t.check(TagOK, 0, "1 USD = %s %s (%s, as of %s)", cur.Rate.PerUSD, cur.Rate.Code, cur.Rate.Source, when(cur.Rate.AsOf))
+	case cur.Missing:
+		t.check(TagWarn, 0, "no rate available (amounts shown in USD)")
+	default:
+		t.check(TagOK, 0, "amounts shown in USD")
+	}
+
+	t.line("")
+	t.line("Network")
+	if r.Network.Offline {
+		t.check(TagInfo, 0, "offline: no outbound requests")
 	} else {
-		p("Currency: no rate available (amounts shown in USD)")
+		t.check(TagOK, 0, "online, allowed hosts: %s", strings.Join(r.Network.AllowedHosts, ", "))
 	}
-	p("Network: offline=%v, allowed hosts: %s", r.Network.Offline, strings.Join(r.Network.AllowedHosts, ", "))
+
+	summary := fmt.Sprintf("Summary: %d ok, %d warning(s), %d error(s), %d missing",
+		t.counts[TagOK], t.counts[TagWarn], t.counts[TagError], t.counts[TagMissing])
 	if len(r.Warnings) > 0 {
-		p("")
+		t.line("")
+		t.line("What to do")
 		for _, wn := range r.Warnings {
-			p("WARNING: %s", wn)
+			t.line("%-9s %s", TagWarn, wn)
 		}
+	}
+	t.line("")
+	t.line("%s", summary)
+}
+
+// sourceTag maps a source status to its text-report tag.
+func sourceTag(s model.SourceStatus) string {
+	switch s {
+	case model.SourceOK:
+		return TagOK
+	case model.SourceInstalledNoData, model.SourceDisabled:
+		return TagInfo
+	case model.SourceNotInstalled:
+		return TagMissing
+	case model.SourceUnsupportedFormat, model.SourcePermissionDenied, model.SourceError:
+		return TagError
+	default:
+		return TagWarn
 	}
 }
 
@@ -297,10 +398,5 @@ func when(t time.Time) string {
 }
 
 func sortedKeys[V any](m map[string]V) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	slices.Sort(keys)
-	return keys
+	return slices.Sorted(maps.Keys(m))
 }

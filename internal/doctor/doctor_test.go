@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,9 +35,21 @@ func TestDoctorWarnings(t *testing.T) {
 	}
 	var buf bytes.Buffer
 	doctor.WriteText(&buf, rep)
-	for _, s := range []string{"Claude Code [claude-code]", "format claude-jsonl/2.1", "WARNING", "no rate available", "page moved"} {
+	for _, s := range []string{"[WARN]    " + e.DataDir + " (mode -rwxr-xr-x, readable by other users)",
+		"[OK]      " + e.CatalogPath, "[OK]      Claude Code [claude-code]: data found", "format claude-jsonl/2.1",
+		"[WARN]    no rate available", "(page moved)", "[WARN]    unknown price:", "What to do", "ok, 5 warning(s), 0 error(s), 0 missing"} {
 		if !strings.Contains(buf.String(), s) {
-			t.Errorf("text report lacks %q", s)
+			t.Errorf("text report lacks %q:\n%s", s, buf.String())
+		}
+	}
+	// Every non-empty line after the header is a section title, a tagged check or the summary.
+	for _, l := range strings.Split(buf.String(), "\n")[1:] {
+		if l == "" || !strings.HasPrefix(l, "[") {
+			continue
+		}
+		tag, _, _ := strings.Cut(l, " ")
+		if !slices.Contains([]string{doctor.TagOK, doctor.TagWarn, doctor.TagError, doctor.TagMissing, doctor.TagInfo}, tag) {
+			t.Errorf("unknown tag %q in %q", tag, l)
 		}
 	}
 	// No catalog yet, broken user prices.
@@ -51,4 +64,9 @@ func TestDoctorWarnings(t *testing.T) {
 	}
 	buf.Reset()
 	doctor.WriteText(&buf, rep)
+	for _, s := range []string{"[MISSING] " + e2.CatalogPath + " (not created yet", "[ERROR]   price table:", "Summary: "} {
+		if !strings.Contains(buf.String(), s) {
+			t.Errorf("text report lacks %q:\n%s", s, buf.String())
+		}
+	}
 }

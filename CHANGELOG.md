@@ -3,7 +3,7 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
-  - [\[1.0.0\] - Unreleased](#100---unreleased)
+  - [\[1.0.0\] - 2026-12-06](#100---2026-12-06)
     - [Added](#added)
     - [Security](#security)
 
@@ -23,12 +23,12 @@ All notable changes to this project are documented in this file. The format is b
 - Material 3 web UI written in strict TypeScript and bundled with esbuild at dev time (dark and light themes) with overview, timeline, tools, providers, models, projects, sessions, sources and about views; own SVG charts with table alternatives; keyboard shortcuts; JSON export of the current view.
 - Published price table: the project's fetchers read the official Anthropic, OpenAI and Google pricing pages in a weekly workflow that opens a pull request; clients download the reviewed `prices.yaml` (30-day cache, ETag, no downgrade), fall back to the embedded copy and accept user overrides. Price history by date, long-context tiers, fast mode, US-only inference and web search.
 - Currency display: USD, BRL from the Banco Central do Brasil PTAX rate (6-hour cache), any ISO 4217 code with a user rate.
-- `seetok doctor`, `/metrics` (Prometheus text), JSON logs.
+- `seetok doctor`, `/metrics` (Prometheus text), JSON logs. Every doctor check line starts with `[OK]`, `[WARN]`, `[ERROR]`, `[MISSING]` or `[INFO]`, with a "What to do" list and a summary at the end.
 - `seetok catalog delete`: erase all of seetok's history (catalog and leftover snapshots) after typing `yes`, or with `--yes`.
 - `seetok export --anonymize` (and `anonymize=1` on `/api/v1/export`): session, project and source ids and project names become ordinals; `seetok export --private` writes the file `0600` instead of the default `0644`. The dashboard's "Export this view" dialog has the same **Anonymize** option.
 - Distroless, non-root Docker image with a healthcheck; reproducible release archives with checksums, SBOM, provenance and a keyless signature.
 - Logo lockups centered in their rectangle (`docs/logo/seetok-*-centered.svg`), used by the README in both themes; upgrade checklist for dependencies, tools, CI and supported AI tools (`docs/maintenance.md`).
-- CI on GitHub Actions: `actions/checkout@v7` (needed for this SHA-256 repository), `actions/setup-go@v7`, `jdx/mise-action@v5`, `actions/attest-build-provenance@v4`, `sigstore/cosign-installer@v4`; the `ubuntu:26.04` container job is pinned by digest and installs `ca-certificates` and `git`. The `ci` workflow runs on pull requests and release tags, no longer on pushes to `main`.
+- CI on GitHub Actions: `actions/checkout@v7` (needed for this SHA-256 repository), `actions/setup-go@v7`, `jdx/mise-action@v5`, `actions/attest-build-provenance@v4`, `sigstore/cosign-installer@v4.1.4` (no floating `v4` tag); the `ubuntu:26.04` container job is pinned by digest and installs `ca-certificates` and `git`. The `ci` workflow runs on pull requests and release tags, no longer on pushes to `main`.
 
 ### Security
 
