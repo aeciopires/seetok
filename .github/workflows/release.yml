@@ -28,7 +28,7 @@ jobs:
           image=$(awk -F':= *' '/^SYFT_IMAGE/ {print $2}' tools.mk)
           docker run --rm -v "$PWD:/src" "$image" dir:/src -o spdx-json=/src/dist/seetok-${GITHUB_REF_NAME}.spdx.json
       - name: Provenance attestations
-        uses: actions/attest-build-provenance@v3
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/seetok-*.tar.gz
       - name: Keyless signature of SHA256SUMS (D12)
