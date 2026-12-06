@@ -46,6 +46,7 @@ seetok reads, read-only, the usage data AI coding tools keep locally (Claude Cod
 - Docker-first: do not install tools on the host; `NATIVE=1` uses `.mise.toml`. macOS tests run natively on a Mac (`make test-platform NATIVE=1`).
 - Versions: `VERSION` is the only source of the app version (`make sync-version`, `make check-versions`); tags have no `v`. Tool versions and image digests live in `tools.mk`; pin the newest release with its digest.
 - Update `docs/collectors/compatibility.md` with every new fixture. UI changes need the e2e suite and screenshots updated.
+- **Upgrades**: when a dependency, pinned tool, image, GitHub Action, runner OS or supported AI tool (harness) gets a new version, follow the checklist in `docs/maintenance.md` and add a line to its "Lessons learned" when something non-obvious breaks.
 
 ## Workflow
 
