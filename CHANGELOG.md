@@ -28,7 +28,7 @@ All notable changes to this project are documented in this file. The format is b
 - `seetok export --anonymize` (and `anonymize=1` on `/api/v1/export`): session, project and source ids and project names become ordinals; `seetok export --private` writes the file `0600` instead of the default `0644`. The dashboard's "Export this view" dialog has the same **Anonymize** option.
 - Distroless, non-root Docker image with a healthcheck; reproducible release archives with checksums, SBOM, provenance and a keyless signature.
 - Logo lockups centered in their rectangle (`docs/logo/seetok-*-centered.svg`), used by the README in both themes; upgrade checklist for dependencies, tools, CI and supported AI tools (`docs/maintenance.md`).
-- CI on GitHub Actions: `actions/checkout@v7` (needed for this SHA-256 repository), `actions/setup-go@v7`, `jdx/mise-action@v5`, `actions/attest-build-provenance@v4`, `sigstore/cosign-installer@v4`; the `ubuntu:26.04` container job is pinned by digest and installs `ca-certificates`.
+- CI on GitHub Actions: `actions/checkout@v7` (needed for this SHA-256 repository), `actions/setup-go@v7`, `jdx/mise-action@v5`, `actions/attest-build-provenance@v4`, `sigstore/cosign-installer@v4`; the `ubuntu:26.04` container job is pinned by digest and installs `ca-certificates` and `git`.
 
 ### Security
 

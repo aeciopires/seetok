@@ -35,12 +35,13 @@ jobs:
         run: go test -count=1 -run 'Platform|Discover|EnsureDataDir|Open|Resolve' ./internal/...
   ubuntu-26-04:
     # R9: run in a pinned ubuntu:26.04 container when the runner label is missing.
-    # The base image has no CA bundle: install it first or Go cannot download modules.
+    # The base image has no CA bundle and no git: install them first (Go module
+    # downloads need the CA bundle; integration tests run git).
     runs-on: ubuntu-24.04
     container: ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
     steps:
-      - name: Install CA certificates
-        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates
+      - name: Install CA certificates and git
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with:

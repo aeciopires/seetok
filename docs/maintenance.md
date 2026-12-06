@@ -75,7 +75,7 @@ Applies to every image and tool in `tools.mk` (golang, distroless, golangci-lint
 - [ ] Bump actions to a major version that supports this repository's settings. **This repository uses SHA-256 object format**: `actions/checkout` must support SHA-256 repositories (v7 or later), otherwise checkout fails with `mismatched algorithms: client sha1; server sha256`.
 - [ ] Bump every workflow that uses the action (`ci.yml`, `prices.yml`, `release.yml`), not only the one Dependabot touched.
 - [ ] Actions that warn about a deprecated Node.js runtime (for example `jdx/mise-action`): move to a release built for the current runtime.
-- [ ] Container jobs (`container:`): pin the image by digest and install what the bare image lacks (`ca-certificates` at least; Go cannot download modules without it).
+- [ ] Container jobs (`container:`): pin the image by digest and install what the bare image lacks: `ca-certificates` (Go cannot download modules without it) and `git` (integration tests run it).
 - [ ] New or removed runner labels (`ubuntu-*`, `*-arm`): update the `test` matrix and `docs/collectors/compatibility.md`.
 - [ ] `make check-ci-secrets`: still no `docker login`, `--push` or registry secret (CLAUDE.md rule 10).
 - [ ] Watch the first run on the pull request and on `main` after the merge (`gh run list`, `gh run view --log-failed`).
@@ -127,4 +127,4 @@ Add one line here whenever an upgrade breaks something non-obvious.
 
 - 2026-12-06: `actions/checkout@v5` cannot fetch a SHA-256 repository (`mismatched algorithms: client sha1; server sha256`); fixed with `actions/checkout@v7`.
 - 2026-12-06: Dependabot opens one pull request per action, and each one failed on unrelated breakage already on `main` (checkout and CA bundle). Fix `main` first, or apply all pending bumps in one branch; then close the Dependabot pull requests. Same day: `actions/setup-go@v7`, `jdx/mise-action@v5` (Node.js 24 runtime, 24h `minimum_release_age` default for the mise binary), `actions/attest-build-provenance@v4` (wrapper on `actions/attest`, same permissions) and `sigstore/cosign-installer@v4` (Cosign v3 needs `sign-blob --bundle`, already used).
-- 2026-12-06: the `ubuntu:26.04` container has no CA bundle, so `go test` failed with `x509: certificate signed by unknown authority`; fixed by installing `ca-certificates` first.
+- 2026-12-06: the `ubuntu:26.04` container has no CA bundle, so `go test` failed with `x509: certificate signed by unknown authority`; fixed by installing `ca-certificates` first. The image has no `git` either, which `TestDockerPushScript` needs; it is installed in the same step.
