@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" role="img" aria-labelledby="t">
+  <title id="t">seetok</title>
+  <style>.f{fill:#E6E8EF}.s{stroke:#E6E8EF}.a{fill:#A792FF}.as{stroke:#A792FF}.a2{fill:#4FD1C5}.b{fill:#14161C}.m{fill:#3A3E4A}</style>
+  <rect width="480" height="128" rx="16" fill="#14161C"/>
+  <g transform="translate(63 0)">
+  <rect class="f" x="44" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="58" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="72" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="16" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="30" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="86" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="100" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="2" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="44" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="72" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="114" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="16" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="30" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="86" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="100" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="44" y="86" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="58" y="86" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="72" y="86" width="12" height="12" rx="2.5"/>
+  </g>
+  <text x="207" y="86" textLength="208" lengthAdjust="spacing" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1"><tspan fill="#E6E8EF">see</tspan><tspan fill="#A792FF">tok</tspan></text>
+</svg>

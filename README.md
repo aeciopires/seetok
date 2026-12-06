@@ -14,7 +14,11 @@
 
 <!-- TOC -->
 
-![seetok logo](docs/logo/seetok-dark.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/seetok-dark-centered.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/logo/seetok-light-centered.svg">
+  <img alt="seetok logo" src="docs/logo/seetok-dark-centered.svg">
+</picture>
 
 **seetok** means **"see tokens"**. It is a free, open source, **100% local** tool that shows how many tokens your AI coding tools use and what that would cost at the providers' list prices, by tool, provider, model, project, session and period.
 
@@ -100,6 +104,7 @@ Windows is not supported.
 - [Web UI](docs/web-ui.md), [server mode](docs/server-mode.md), [observability](docs/observability.md)
 - [Contributing](CONTRIBUTING.md), [requirements](REQUIREMENTS.md), [security policy](SECURITY.md), [changelog](CHANGELOG.md)
 - [Inspirations](docs/inspirations.md) and [brand](docs/brand.md)
+- [Maintenance: upgrade checklist](docs/maintenance.md) for new versions of dependencies, tools and supported AI tools
 
 ## License
 
