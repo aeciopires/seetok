@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Lens over token bars (dark)</title>
+  <style>.f{fill:#E6E8EF}.s{stroke:#E6E8EF}.a{fill:#A792FF}.as{stroke:#A792FF}.a2{fill:#4FD1C5}.b{fill:#14161C}.m{fill:#3A3E4A}</style>
+  <rect width="480" height="128" rx="16" fill="#14161C"/>
+  <g transform="translate(8 0)">
+  <circle class="s" fill="none" stroke-width="10" cx="56" cy="56" r="40"/>
+  <rect class="a2" x="34" y="58" width="11" height="20" rx="3"/>
+  <rect class="a" x="50.5" y="44" width="11" height="34" rx="3"/>
+  <rect class="a2" x="67" y="32" width="11" height="46" rx="3"/>
+  <path class="s" fill="none" stroke-width="14" stroke-linecap="round" d="M86 86 L112 112"/>
+  </g>
+  <text x="152" y="84" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1"><tspan fill="#E6E8EF">see</tspan><tspan fill="#A792FF">tok</tspan></text>
+</svg>

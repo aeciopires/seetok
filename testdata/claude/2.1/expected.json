@@ -1,0 +1,69 @@
+{
+  "description": "Expected totals of testdata/claude/2.1 priced with testdata/prices/fixture.yaml (UTC days). Computed by hand.",
+  "events": 5,
+  "rows": [
+    {
+      "tool": "claude-code",
+      "model": "claude-opus-5-5",
+      "day": "2026-11-02",
+      "events": 2,
+      "in": 11,
+      "out": 250,
+      "cr": 1100,
+      "cw5": 20,
+      "cw1h": 500,
+      "rs": 10,
+      "cost_pico": 39208800000,
+      "unpriced": 0
+    },
+    {
+      "tool": "claude-code",
+      "model": "qwen3.5:4b",
+      "day": "2026-11-02",
+      "events": 1,
+      "in": 7,
+      "out": 3,
+      "cr": 0,
+      "cw5": 0,
+      "cw1h": 0,
+      "rs": 0,
+      "cost_pico": 0,
+      "unpriced": 1
+    },
+    {
+      "tool": "claude-code",
+      "model": "claude-haiku-5-5",
+      "day": "2026-11-03",
+      "events": 1,
+      "in": 50,
+      "out": 20,
+      "cr": 0,
+      "cw5": 0,
+      "cw1h": 0,
+      "rs": 0,
+      "cost_pico": 15000000,
+      "unpriced": 0
+    },
+    {
+      "tool": "claude-code",
+      "model": "claude-sonnet-4-5",
+      "day": "2026-10-15",
+      "events": 1,
+      "in": 100,
+      "out": 40,
+      "cr": 0,
+      "cw5": 300,
+      "cw1h": 0,
+      "rs": 0,
+      "cost_pico": 2025000000,
+      "unpriced": 0
+    }
+  ],
+  "skipped": {
+    "synthetic": 1,
+    "malformed_json": 1,
+    "unknown_format": 1,
+    "missing_usage": 1,
+    "fallback_key": 1
+  }
+}

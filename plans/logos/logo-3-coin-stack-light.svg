@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Watched token stack (light)</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}</style>
+  <rect width="480" height="128" rx="16" fill="#FFFFFF"/>
+  <g transform="translate(8 0)">
+  <path class="m" d="M20 92 L20 104 A44 14 0 0 0 108 104 L108 92 Z"/>
+  <ellipse class="m" cx="64" cy="92" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="92" rx="44" ry="14"/>
+  <path class="a2" d="M20 74 L20 86 A44 14 0 0 0 108 86 L108 74 Z"/>
+  <ellipse class="a2" cx="64" cy="74" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="74" rx="44" ry="14"/>
+  <path class="a" d="M20 56 L20 68 A44 14 0 0 0 108 68 L108 56 Z"/>
+  <ellipse class="a" cx="64" cy="56" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="56" rx="44" ry="14"/>
+  <path class="b" d="M40 56 C50 46 78 46 88 56 C78 66 50 66 40 56 Z"/>
+  <circle class="f" cx="64" cy="56" r="6"/>
+  </g>
+  <text x="152" y="84" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1"><tspan fill="#1A1C22">see</tspan><tspan fill="#5B3FD9">tok</tspan></text>
+</svg>

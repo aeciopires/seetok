@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" role="img" aria-labelledby="t">
+  <title id="t">seetok</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}</style>
+  <rect width="480" height="128" rx="16" fill="#FFFFFF"/>
+  <g transform="translate(8 0)">
+  <rect class="f" x="44" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="58" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="72" y="30" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="16" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="30" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="86" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="100" y="44" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="2" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="44" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="72" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="114" y="58" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="16" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="30" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="a" x="58" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="86" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="100" y="72" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="44" y="86" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="58" y="86" width="12" height="12" rx="2.5"/>
+  <rect class="f" x="72" y="86" width="12" height="12" rx="2.5"/>
+  </g>
+  <text x="152" y="84" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1"><tspan fill="#1A1C22">see</tspan><tspan fill="#5B3FD9">tok</tspan></text>
+</svg>

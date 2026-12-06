@@ -1,0 +1,14 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Images pinned by version and digest in tools.mk and Dockerfile ARG defaults",
+      "managerFilePatterns": ["/^tools\\.mk$/", "/^Dockerfile$/"],
+      "matchStrings": ["(?<depName>[a-z0-9./-]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "postUpgradeTasks": {"commands": ["make check-versions"]}
+}

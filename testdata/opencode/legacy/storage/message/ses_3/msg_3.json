@@ -1,0 +1,1 @@
+{"id": "msg_3", "sessionID": "ses_3", "role": "assistant", "time": {"created": 1793966400000}, "modelID": "gemini-3.1-pro-preview", "providerID": "google", "cost": 0, "tokens": {"input": 100, "output": 10, "reasoning": 0, "cache": {"read": 0, "write": 0}}, "path": {"cwd": "/home/user/project-5", "root": "/"}, "system": ["SEETOK_CANARY_35"]}

@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Material 3 design tokens (https://m3.material.io/). Color roles were
+   generated once at dev time from the seed #5B3FD9 (the logo violet) with the
+   M3 tonal palette rules and committed as static values. Dark is the default
+   theme (decision D13). */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --md-sys-color-primary: #c9bfff;
+  --md-sys-color-on-primary: #2e0f9f;
+  --md-sys-color-primary-container: #4527c1;
+  --md-sys-color-on-primary-container: #e6deff;
+  --md-sys-color-secondary: #cac3dc;
+  --md-sys-color-on-secondary: #322e41;
+  --md-sys-color-secondary-container: #484459;
+  --md-sys-color-on-secondary-container: #e7dff8;
+  --md-sys-color-tertiary: #82d5c8;
+  --md-sys-color-on-tertiary: #003731;
+  --md-sys-color-tertiary-container: #005048;
+  --md-sys-color-on-tertiary-container: #9ef2e4;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #93000a;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-surface: #141318;
+  --md-sys-color-on-surface: #e6e1e9;
+  --md-sys-color-surface-variant: #48454e;
+  --md-sys-color-on-surface-variant: #c9c4d0;
+  --md-sys-color-surface-container-lowest: #0f0d13;
+  --md-sys-color-surface-container-low: #1c1b20;
+  --md-sys-color-surface-container: #201f25;
+  --md-sys-color-surface-container-high: #2b292f;
+  --md-sys-color-surface-container-highest: #36343a;
+  --md-sys-color-outline: #938f99;
+  --md-sys-color-outline-variant: #48454e;
+  --md-sys-color-inverse-surface: #e6e1e9;
+  --md-sys-color-inverse-on-surface: #313036;
+  --md-sys-color-inverse-primary: #5b3fd9;
+  --md-sys-color-scrim: #000000;
+  --md-sys-color-shadow: #000000;
+  --seetok-warning: #f2c94c;
+  --seetok-warning-container: #4a3b00;
+  --seetok-on-warning-container: #ffe08a;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --md-sys-color-primary: #5b3fd9;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #e6deff;
+  --md-sys-color-on-primary-container: #1a0063;
+  --md-sys-color-secondary: #615b71;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #e7dff8;
+  --md-sys-color-on-secondary-container: #1d192b;
+  --md-sys-color-tertiary: #006a60;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #9ef2e4;
+  --md-sys-color-on-tertiary-container: #00201c;
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
+  --md-sys-color-surface: #fdf8ff;
+  --md-sys-color-on-surface: #1c1b20;
+  --md-sys-color-surface-variant: #e5e0ec;
+  --md-sys-color-on-surface-variant: #48454e;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7f2fa;
+  --md-sys-color-surface-container: #f1ecf4;
+  --md-sys-color-surface-container-high: #ebe6ee;
+  --md-sys-color-surface-container-highest: #e6e1e9;
+  --md-sys-color-outline: #79757f;
+  --md-sys-color-outline-variant: #c9c4d0;
+  --md-sys-color-inverse-surface: #313036;
+  --md-sys-color-inverse-on-surface: #f4eff4;
+  --md-sys-color-inverse-primary: #c9bfff;
+  --seetok-warning: #7a5d00;
+  --seetok-warning-container: #ffe08a;
+  --seetok-on-warning-container: #261a00;
+}
+
+:root {
+  /* Typescale (system font stack: no web fonts are ever loaded). */
+  --md-ref-typeface-plain: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  --md-ref-typeface-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --md-sys-typescale-display-small: 400 36px/44px var(--md-ref-typeface-plain);
+  --md-sys-typescale-headline-small: 400 24px/32px var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-large: 400 22px/28px var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-medium: 500 16px/24px var(--md-ref-typeface-plain);
+  --md-sys-typescale-title-small: 500 14px/20px var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-large: 400 16px/24px var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-medium: 400 14px/20px var(--md-ref-typeface-plain);
+  --md-sys-typescale-body-small: 400 12px/16px var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-large: 500 14px/20px var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-medium: 500 12px/16px var(--md-ref-typeface-plain);
+  --md-sys-typescale-label-small: 500 11px/16px var(--md-ref-typeface-plain);
+  /* Shape */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+  /* Elevation (shadows; tonal surfaces carry most of the hierarchy) */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 1px 2px rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+  --md-sys-elevation-level2: 0 1px 2px rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+  --md-sys-elevation-level3: 0 4px 8px 3px rgb(0 0 0 / 15%), 0 1px 3px rgb(0 0 0 / 30%);
+  /* Motion */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-sys-motion-duration-short2: 100ms;
+  --md-sys-motion-duration-short4: 200ms;
+  --md-sys-motion-duration-medium2: 300ms;
+  /* States (opacity of the state layer) */
+  --md-sys-state-hover-state-layer-opacity: 0.08;
+  --md-sys-state-focus-state-layer-opacity: 0.1;
+  --md-sys-state-pressed-state-layer-opacity: 0.1;
+  --md-sys-state-dragged-state-layer-opacity: 0.16;
+  /* Categorical chart palette: relative luminance 0.12-0.30, so every color
+     reaches 3:1 against both surfaces (validated by the e2e contrast test). */
+  --seetok-cat-1: #3d6ef5;
+  --seetok-cat-2: #d9661f;
+  --seetok-cat-3: #1f9d57;
+  --seetok-cat-4: #c2479f;
+  --seetok-cat-5: #a68a00;
+  --seetok-cat-6: #0e8fa8;
+  --seetok-cat-7: #8a5cf5;
+  --seetok-cat-8: #d93d3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --md-sys-motion-duration-short2: 0ms;
+    --md-sys-motion-duration-short4: 0ms;
+    --md-sys-motion-duration-medium2: 0ms;
+  }
+}

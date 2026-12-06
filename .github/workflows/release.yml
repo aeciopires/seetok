@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Triggered by pushing a tag <VERSION> (created locally by `make release`).
+# Builds the binaries, SHA256SUMS, SBOM and provenance and creates the GitHub
+# Release with the built-in GITHUB_TOKEN only. The Docker image is pushed
+# locally by the maintainer (docs/release.md), never here.
+name: release
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v3
+      - name: Verify
+        run: make install-deps release-verify
+      - name: Archives and checksums
+        run: make release-archives release-checksums
+      - name: SBOM
+        run: |
+          image=$(awk -F':= *' '/^SYFT_IMAGE/ {print $2}' tools.mk)
+          docker run --rm -v "$PWD:/src" "$image" dir:/src -o spdx-json=/src/dist/seetok-${GITHUB_REF_NAME}.spdx.json
+      - name: Provenance attestations
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/seetok-*.tar.gz
+      - name: Keyless signature of SHA256SUMS (D12)
+        uses: sigstore/cosign-installer@v3
+      - run: cosign sign-blob --yes --bundle dist/SHA256SUMS.sigstore.json dist/SHA256SUMS
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$GITHUB_REF_NAME" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > dist/notes.md
+          gh release create "$GITHUB_REF_NAME" --title "seetok $GITHUB_REF_NAME" --notes-file dist/notes.md \
+            dist/seetok-*.tar.gz dist/SHA256SUMS dist/SHA256SUMS.sigstore.json dist/seetok-*.spdx.json

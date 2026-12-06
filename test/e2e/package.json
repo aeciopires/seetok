@@ -1,0 +1,10 @@
+{
+  "name": "seetok-e2e",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
+}

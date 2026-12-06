@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Decision D3: only the project reads the official pricing pages. Weekly (and
+# on demand) this workflow runs the fetchers, validates the result and, when
+# anything changed, opens a pull request that updates
+# internal/pricing/prices.yaml. The maintainer reviews and merges it; clients
+# then download the published file. Built-in GITHUB_TOKEN only.
+name: prices
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.4"
+      - name: Fetch the official pricing pages and update the table
+        run: go run -tags tools ./tools/pricefetch
+      - name: Validate
+        run: go run -tags tools ./tools/pricefetch -check
+      - name: Open a pull request when something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- internal/pricing/prices.yaml; then
+            echo "No price change."
+            exit 0
+          fi
+          version=$(awk '/^version:/ {print $2}' internal/pricing/prices.yaml)
+          branch="prices/${version}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add internal/pricing/prices.yaml
+          git commit -m "Update the published price table to ${version}"
+          git push origin "$branch"
+          gh pr create --title "Prices ${version}" --body "Automated update from the official pricing pages (tools/pricefetch). Every entry carries source_url and retrieved_at: review the diff before merging." --head "$branch"

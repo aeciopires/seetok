@@ -1,0 +1,64 @@
+# Docker
+
+<!-- TOC -->
+
+- [Docker](#docker)
+  - [Run](#run)
+  - [Image details](#image-details)
+  - [Docker Hub description](#docker-hub-description)
+
+<!-- TOC -->
+
+Image: [`aeciopires/seetok`](https://hub.docker.com/r/aeciopires/seetok). Source: <https://github.com/aeciopires/seetok> (GPL-3.0-only; the corresponding source of every tag is the git tag of the same name).
+
+## Run
+
+Mount each tool's folder **read-only** and publish the port on loopback only:
+
+```bash
+docker run --rm -p 127.0.0.1:8742:8080 \
+  -v ~/.claude:/sources/claude:ro \
+  -v ~/.local/share/opencode:/sources/opencode:ro \
+  -v ~/.config/Cursor:/sources/cursor:ro \
+  -e SEETOK_CLAUDE_PATHS=/sources/claude \
+  -e SEETOK_OPENCODE_PATHS=/sources/opencode \
+  -e SEETOK_CURSOR_PATHS=/sources/cursor \
+  -e SEETOK_NO_DEFAULT_PATHS=1 \
+  -v seetok-data:/data \
+  aeciopires/seetok:1.0.0
+```
+
+The container prints the dashboard address with its session token on stdout; read it with `docker logs <container>` and replace the port with the one you published (`8742` above). For a fixed token, mount a file and pass `--token-file`:
+
+```bash
+openssl rand -hex 32 > ~/.seetok-token && chmod 600 ~/.seetok-token
+docker run --rm -p 127.0.0.1:8742:8080 -v ~/.seetok-token:/run/secrets/seetok-token:ro \
+  -v seetok-data:/data aeciopires/seetok:1.0.0 watch --token-file /run/secrets/seetok-token
+```
+
+Then open `http://127.0.0.1:8742/#token=<the token>`. The `seetok-data` volume keeps the catalog between runs.
+
+Serve a catalog copied from another machine without collecting:
+
+```bash
+docker run --rm -p 127.0.0.1:8742:8080 -v "$PWD/catalog:/data" aeciopires/seetok:1.0.0 serve
+```
+
+The container works with `--read-only` (add `--tmpfs /tmp`).
+
+## Image details
+
+| Item | Value |
+|------|-------|
+| Base | `gcr.io/distroless/static-debian13:nonroot` (pinned by digest) |
+| User | `65532:65532` (non-root) |
+| Entrypoint, command | `/seetok`, `watch` |
+| Environment | `SEETOK_LISTEN=:8080`, `SEETOK_DATA_DIR=/data`, `SEETOK_CATALOG=/data/catalog.db` |
+| Healthcheck | `/seetok healthcheck` (GET `/healthz`) |
+| Licenses | `/licenses/LICENSE`, `/licenses/THIRD_PARTY_NOTICES.md` |
+| Platforms | `linux/amd64`, `linux/arm64` |
+| Attestations | SBOM and provenance (buildx) |
+
+## Docker Hub description
+
+Use this section as the Docker Hub repository description (updated by hand at each release, see [release.md](release.md)): "seetok — see the tokens your AI coding tools use. 100% local dashboard of token usage and estimated cost for Claude Code, OpenCode and Cursor. Reads the tools' files read-only; no telemetry. GPL-3.0-only. Source: <https://github.com/aeciopires/seetok>."

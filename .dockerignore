@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+.git
+.github
+bin
+dist
+plans
+docs/images
+test/e2e/node_modules
+test/e2e/test-results
+**/*.db
+**/*.db-wal
+**/*.db-shm
+*.html
+!internal/**

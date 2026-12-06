@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Example seetok.yaml (validated by a test). Copy it to
+# ~/.config/seetok/seetok.yaml (Linux) or
+# ~/Library/Application Support/seetok/seetok.yaml (macOS).
+data_dir: /home/me/seetok    # default ~/seetok (self-healing: deleted parts are rebuilt from the tools' files)
+timezone: America/Sao_Paulo
+week_start: monday            # monday | sunday
+network: on                   # off = same as --offline
+currency:
+  display: BRL                # BRL rate from BCB PTAX, cached 6h (D4)
+  fx_refresh_interval: 6h
+  rates: {}                   # optional user rates override PTAX, e.g. BRL: { per_usd: "5.43", as_of: "2026-12-01" }
+pricing:
+  refresh_interval: 720h      # 30 days: how often the published price table is checked (D3)
+refresh_interval: 1m
+listen: 127.0.0.1:8742
+sources:
+  claude-code:
+    enabled: true
+    default_paths: true
+    paths: ["/mnt/backup/old-laptop/.claude"]
+  opencode:
+    enabled: true
+  cursor:
+    enabled: true             # local data only (D5)
+projects:
+  display: basename           # hash | basename | full (server); export uses export.project_names
+  aliases:
+    /home/me/git/secret-client: "client-a"
+export:
+  project_names: hash
+catalog:
+  retention: ""               # empty = keep forever (D14), e.g. 730d

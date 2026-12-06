@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-only
+config:
+  default: true
+  MD013: false   # long lines are fine (tables, links)
+  MD060: false   # table pipes need not be aligned
+  MD024:
+    siblings_only: true
+  MD010:
+    code_blocks: false   # Go code blocks use tabs
+ignores:
+  - "testdata/**"
+  - "**/node_modules/**"
+  - "dist/**"
+  - "test/e2e/.work/**"

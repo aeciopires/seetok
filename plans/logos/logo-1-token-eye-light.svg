@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Token eye (light)</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}</style>
+  <rect width="480" height="128" rx="16" fill="#FFFFFF"/>
+  <g transform="translate(8 0)">
+  <path class="s" fill="none" stroke-width="9" stroke-linejoin="round" d="M10 64 C32 26 96 26 118 64 C96 102 32 102 10 64 Z"/>
+  <circle class="a" cx="64" cy="64" r="25"/>
+  <circle class="b" cx="64" cy="64" r="17"/>
+  <path class="a" d="M64 52 L74.4 58 L74.4 70 L64 76 L53.6 70 L53.6 58 Z"/>
+  </g>
+  <text x="152" y="84" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-1"><tspan fill="#1A1C22">see</tspan><tspan fill="#5B3FD9">tok</tspan></text>
+</svg>
