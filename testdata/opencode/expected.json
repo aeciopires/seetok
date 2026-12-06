@@ -1,0 +1,73 @@
+{
+  "description": "Expected totals of the OpenCode fixtures priced with testdata/prices/fixture.yaml (UTC days). session_message reasoning is verified (OpenCode 2.4.5: output excludes reasoning); the other formats are unverified. Both cases bill output + reasoning.",
+  "rows": [
+    {
+      "model": "gpt-5.4",
+      "day": "2026-11-04",
+      "events": 1,
+      "in": 1000,
+      "out": 250,
+      "cr": 300,
+      "cw5": 0,
+      "rs": 50,
+      "cost_pico": 6325000000
+    },
+    {
+      "model": "claude-sonnet-4-5",
+      "day": "2026-11-05",
+      "events": 1,
+      "in": 10,
+      "out": 20,
+      "cr": 0,
+      "cw5": 30,
+      "rs": 0,
+      "cost_pico": 442500000
+    },
+    {
+      "model": "gemini-3.1-pro-preview",
+      "day": "2026-11-06",
+      "events": 1,
+      "in": 100,
+      "out": 10,
+      "cr": 0,
+      "cw5": 0,
+      "rs": 0,
+      "cost_pico": 320000000
+    },
+    {
+      "model": "gpt-5.4",
+      "day": "2026-12-06",
+      "events": 1,
+      "in": 700,
+      "out": 200,
+      "cr": 300,
+      "cw5": 0,
+      "rs": 50,
+      "cost_pico": 4825000000
+    },
+    {
+      "model": "claude-sonnet-4-5",
+      "day": "2026-12-06",
+      "events": 1,
+      "in": 1000,
+      "out": 200,
+      "cr": 300,
+      "cw5": 40,
+      "rs": 0,
+      "cost_pico": 6240000000
+    },
+    {
+      "model": "compat-r1",
+      "day": "2026-12-06",
+      "events": 1,
+      "in": 700,
+      "out": 200,
+      "cr": 300,
+      "cw5": 0,
+      "rs": 50,
+      "cost_pico": 0,
+      "unpriced": 1
+    }
+  ],
+  "message_reported_cost_pico": 12300000000
+}

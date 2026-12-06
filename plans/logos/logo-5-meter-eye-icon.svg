@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Meter eye</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}@media (prefers-color-scheme: dark){.f{fill:#E6E8EF}.s{stroke:#E6E8EF}.a{fill:#A792FF}.as{stroke:#A792FF}.a2{fill:#4FD1C5}.b{fill:#14161C}.m{fill:#3A3E4A}}</style>
+  <path class="s" fill="none" stroke-width="9" stroke-linecap="round" d="M14 74 A50 50 0 0 1 114 74"/>
+  <path class="s" fill="none" stroke-width="9" stroke-linecap="round" d="M14 74 C38 104 90 104 114 74"/>
+  <path class="s" stroke-width="5" stroke-linecap="round" d="M30.2 61.7 L20.8 58.3"/>
+  <path class="s" stroke-width="5" stroke-linecap="round" d="M43.4 44.5 L37.6 36.3"/>
+  <path class="s" stroke-width="5" stroke-linecap="round" d="M64.0 38.0 L64.0 28.0"/>
+  <path class="s" stroke-width="5" stroke-linecap="round" d="M84.6 44.5 L90.4 36.3"/>
+  <path class="s" stroke-width="5" stroke-linecap="round" d="M97.8 61.7 L107.2 58.3"/>
+  <path class="as" fill="none" stroke-width="8" stroke-linecap="round" d="M64 74 L91 41"/>
+  <circle class="a" cx="64" cy="74" r="12"/>
+  <circle class="b" cx="64" cy="74" r="5"/>
+</svg>

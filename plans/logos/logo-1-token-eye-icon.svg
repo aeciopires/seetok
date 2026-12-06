@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Token eye</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}@media (prefers-color-scheme: dark){.f{fill:#E6E8EF}.s{stroke:#E6E8EF}.a{fill:#A792FF}.as{stroke:#A792FF}.a2{fill:#4FD1C5}.b{fill:#14161C}.m{fill:#3A3E4A}}</style>
+  <path class="s" fill="none" stroke-width="9" stroke-linejoin="round" d="M10 64 C32 26 96 26 118 64 C96 102 32 102 10 64 Z"/>
+  <circle class="a" cx="64" cy="64" r="25"/>
+  <circle class="b" cx="64" cy="64" r="17"/>
+  <path class="a" d="M64 52 L74.4 58 L74.4 70 L64 76 L53.6 70 L53.6 58 Z"/>
+</svg>

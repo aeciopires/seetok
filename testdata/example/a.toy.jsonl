@@ -1,0 +1,2 @@
+{"id":"r1","session":"s1","cwd":"/work/p","model":"toy-1","ts":"2026-11-02T03:04:05Z","in":10,"out":5}
+{"id":"r2","session":"s1","cwd":"/work/p","model":"toy-1","ts":"2026-11-02T04:04:05Z","in":1,"out":1,"note":"SEETOK_CANARY_90"}

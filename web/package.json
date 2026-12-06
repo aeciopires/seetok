@@ -1,0 +1,9 @@
+{
+  "name": "seetok-web",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "description": "Dev-only: pins TypeScript for `make web-typecheck` (tsc --noEmit). Nothing here is shipped.",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

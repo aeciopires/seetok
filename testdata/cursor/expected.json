@@ -1,0 +1,12 @@
+{
+  "description": "Expected Cursor events (activity only, not billable).",
+  "events": 2,
+  "tokens_in": 100,
+  "tokens_out": 50,
+  "context_peak": 12345,
+  "project": "/home/user/project-4",
+  "skipped": {
+    "missing_usage": 1,
+    "malformed_json": 1
+  }
+}

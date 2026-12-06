@@ -1,0 +1,1 @@
+{"title": "Overview", "rows": [["notices"], ["kpis"], ["tokens-over-time", "cost-over-time"], [["top", {"dim": "model"}], ["top", {"dim": "project"}]], [["top", {"dim": "tool"}], "heatmap"]]}

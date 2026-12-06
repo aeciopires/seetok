@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# CI: Ubuntu only (no macOS runners, D10). No registry login, no image push and
+# no registry secret ever (D11, checked by make check-ci-secrets).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.4"
+      - name: Unit, integration and brick tests (native)
+        run: |
+          go test -count=1 ./...
+          go test -count=1 -tags example ./internal/integration/
+          go test -count=1 -tags no_cursor ./internal/integration/
+          go test -count=1 -tags tools ./tools/...
+      - name: Race detector
+        run: CGO_ENABLED=1 go test -race -count=1 ./...
+      - name: Platform tests
+        run: go test -count=1 -run 'Platform|Discover|EnsureDataDir|Open|Resolve' ./internal/...
+  ubuntu-26-04:
+    # R9: run in a pinned ubuntu:26.04 container when the runner label is missing.
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.4"
+      - run: go test -count=1 ./...
+  ci:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install mise tools
+        uses: jdx/mise-action@v3
+      - name: make ci (Docker-first, pinned images)
+        run: make install-deps ci

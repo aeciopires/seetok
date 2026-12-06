@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Tool versions for NATIVE=1 runs. Must match tools.mk (`make check-versions`).
+[tools]
+go = "1.27.4"
+golangci-lint = "2.15.0"
+hadolint = "2.15.1"
+shellcheck = "0.12.0"
+node = "26.14.0"

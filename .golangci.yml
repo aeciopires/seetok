@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: GPL-3.0-only
+version: "2"
+run:
+  timeout: 5m
+  build-tags: [example]
+linters:
+  enable:
+    - bodyclose
+    - errcheck
+    - forbidigo
+    - gocritic
+    - gosec
+    - govet
+    - noctx
+    - revive
+    - staticcheck
+  settings:
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^fmt\.Print(f|ln)?$
+          msg: library code must not print; use the command's writer or slog
+        - pattern: ^http\.(Get|Post|Head|PostForm)$
+          msg: dial out only through internal/netclient
+        - pattern: ^http\.DefaultClient$
+          msg: dial out only through internal/netclient
+        - pattern: ^net\.Dial(Timeout)?$
+          msg: dial out only through internal/netclient
+    gosec:
+      excludes:
+        - G304 # paths come from configuration by design; confined by sourcefs
+        - G301 # directory modes are checked explicitly (EnsureDataDir)
+        - G306 # exports are 0644 on purpose (they are meant to be shared)
+        - G302 # same: exports are written 0644 on purpose
+        - G104 # unhandled errors are errcheck's job (with its std presets)
+        - G115 # uint64<->int64 inode/device round trips are bit-preserving
+        - G201 # SQL is built only from fixed clauses; every value is a placeholder
+        - G202 # same
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: errorf
+  exclusions:
+    presets: [std-error-handling, common-false-positives]
+    rules:
+      - path: internal/testutil/
+        linters: [gosec, noctx]
+      - path: _test\.go
+        linters: [forbidigo, gosec, errcheck, noctx, bodyclose]
+      - path: cmd/seetok/
+        linters: [forbidigo]
+      - path: tools/
+        linters: [forbidigo]
+      # Writes in the source-reading packages are forbidden (plan 8.1).
+      - path: internal/(collectors|sourcefs|sqlitesrc)/
+        text: "os\\.(WriteFile|Create)"
+        linters: [forbidigo]
+formatters:
+  enable: [gofmt]

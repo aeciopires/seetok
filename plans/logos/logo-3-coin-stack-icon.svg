@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="t">
+  <title id="t">seetok — Watched token stack</title>
+  <style>.f{fill:#1A1C22}.s{stroke:#1A1C22}.a{fill:#5B3FD9}.as{stroke:#5B3FD9}.a2{fill:#0E8A7E}.b{fill:#FFFFFF}.m{fill:#C9CCD6}@media (prefers-color-scheme: dark){.f{fill:#E6E8EF}.s{stroke:#E6E8EF}.a{fill:#A792FF}.as{stroke:#A792FF}.a2{fill:#4FD1C5}.b{fill:#14161C}.m{fill:#3A3E4A}}</style>
+  <path class="m" d="M20 92 L20 104 A44 14 0 0 0 108 104 L108 92 Z"/>
+  <ellipse class="m" cx="64" cy="92" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="92" rx="44" ry="14"/>
+  <path class="a2" d="M20 74 L20 86 A44 14 0 0 0 108 86 L108 74 Z"/>
+  <ellipse class="a2" cx="64" cy="74" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="74" rx="44" ry="14"/>
+  <path class="a" d="M20 56 L20 68 A44 14 0 0 0 108 68 L108 56 Z"/>
+  <ellipse class="a" cx="64" cy="56" rx="44" ry="14"/>
+  <ellipse class="s" fill="none" stroke-width="3" cx="64" cy="56" rx="44" ry="14"/>
+  <path class="b" d="M40 56 C50 46 78 46 88 56 C78 66 50 66 40 56 Z"/>
+  <circle class="f" cx="64" cy="56" r="6"/>
+</svg>
