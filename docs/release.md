@@ -79,7 +79,7 @@ docker buildx imagetools inspect aeciopires/seetok:latest   # same digest as :1.
 
 ## 6. Finish
 
-- Update the Docker Hub description from [docker.md](docker.md#docker-hub-description).
+- Update the Docker Hub short description and README (paste [dockerhub-readme.md](dockerhub-readme.md)) as described in [docker.md](docker.md#docker-hub-description).
 - When work on the next version starts: `make bump-patch` (or `bump-minor`, `bump-major`).
 
 ## 7. If something fails
