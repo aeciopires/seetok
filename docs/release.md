@@ -56,6 +56,18 @@ git push origin main 1.0.0
 
 Wait for the `release` workflow, then check the GitHub Release: archives, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM.
 
+If the `release` workflow fails before the GitHub Release exists, fix the cause in a pull request, merge it, then move the tag to the fixed `main` and push it again (nothing was published yet):
+
+```bash
+git push origin :refs/tags/1.0.0 # delete the remote tag (skip if already deleted)
+git tag -d 1.0.0                 # delete the local tag
+git checkout main && git pull
+make release                     # the CHANGELOG is already dated: no new commit, only the tag
+git push origin 1.0.0
+```
+
+Never move a tag after its GitHub Release or Docker image is published: release a new patch version instead.
+
 ## 4. Image
 
 ```bash
