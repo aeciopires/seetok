@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # CI: Ubuntu only (no macOS runners, D10). No registry login, no image push and
 # no registry secret ever (D11, checked by make check-ci-secrets).
+# Runs on pull requests and on release tags (<VERSION>, no `v`), not on pushes
+# to main: a merge was already checked by its pull request.
 name: ci
 on:
   push:
-    branches: [main]
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
 permissions:
   contents: read
