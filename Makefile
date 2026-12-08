@@ -257,8 +257,9 @@ docker-push: ## Maintainer only, local: multi-arch push to Docker Hub (asks for 
 	@IMAGE=$(IMAGE) VERSION=$(VERSION) GOLANG_IMAGE=$(GOLANG_IMAGE) DISTROLESS_IMAGE=$(DISTROLESS_IMAGE) \
 		COMMIT=$(COMMIT) BUILD_DATE=$(BUILD_DATE) SOURCE_DATE_EPOCH=$(SOURCE_DATE_EPOCH) scripts/docker-push.sh
 
-docker-sign: ## Optional, local: keyless cosign signature of the pushed digest
-	@IMAGE=$(IMAGE) VERSION=$(VERSION) scripts/docker-push.sh --sign-only
+docker-sign: ## Optional, local: keyless cosign signature of the pushed digest (cosign from a pinned image; NATIVE=1 uses mise)
+	@IMAGE=$(IMAGE) VERSION=$(VERSION) COSIGN_IMAGE=$(COSIGN_IMAGE) COSIGN_VERSION=$(COSIGN_VERSION) NATIVE=$(NATIVE) \
+		scripts/docker-push.sh --sign-only
 
 check-ci-secrets: ## Fail if a workflow logs in to a registry, pushes images or uses a registry secret
 	@scripts/check-ci-secrets.sh

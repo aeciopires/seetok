@@ -38,7 +38,7 @@ sequenceDiagram
 
 - Docker with the `buildx` plugin and QEMU for arm64: `docker run --privileged --rm tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64`.
 - `gh` authenticated (`gh auth login`).
-- `cosign` (optional, for `make docker-sign`).
+- Nothing else for `make docker-sign` (optional): cosign runs from the image pinned in `tools.mk` (`COSIGN_IMAGE`); with `NATIVE=1` it runs the same version through mise.
 - A Docker Hub personal access token in your password manager. No `docker login` beforehand: `make docker-push` asks for the credentials.
 
 ## 2. Credential hygiene
@@ -79,11 +79,13 @@ Do not move a tag after its GitHub Release or Docker image is published: release
 git checkout 1.0.0
 make docker-scan                 # trivy gate; records dist/docker-scan-<commit>.ok
 make docker-push                 # answer the username and password/token prompts
-make docker-sign                 # optional, keyless cosign (browser login)
+make docker-sign                 # optional, keyless cosign (link and code to open in the browser)
 git checkout main
 ```
 
 `make docker-push` refuses to run outside an interactive terminal, with a dirty tree, when `HEAD` is not the tag `VERSION`, when the GitHub Release does not exist or when `docker-scan` did not pass for that commit. It builds `linux/amd64` and `linux/arm64` with SBOM and provenance, pushes `:<VERSION>` and `:latest`, prints the digest and checks that the pushed image reports the right version.
+
+`make docker-sign` asks for the Docker Hub credentials the same way (the signature is stored next to the image), then runs `cosign sign` on the digest of `:<VERSION>` in the pinned cosign container. cosign shows the Sigstore terms: type `y`. It then prints `Enter the verification code XXXX-XXXX in your browser at: https://oauth2.sigstore.dev/auth/device?...`: open the link, check the code, sign in (GitHub, Google or Microsoft) within 5 minutes. The e-mail address of that account goes into the certificate and the public Rekor transparency log, where it cannot be removed. Check the result with `docker run --rm "$COSIGN_IMAGE" tree aeciopires/seetok:<VERSION>` (the image is in `tools.mk`).
 
 ## 5. Verify
 
