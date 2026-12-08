@@ -19,9 +19,12 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 |-----------|------|------|-----------|
 | out | `GET raw.githubusercontent.com` (seetok's published price table) | last check older than 30 days; a failure is retried after 24 h | `--offline` |
 | out | `GET olinda.bcb.gov.br` (PTAX) | display currency BRL, rate older than 6 h | `--offline`, a user rate, or another currency |
+| out | `GET github.com` → `release-assets.githubusercontent.com` (latest release's `SHA256SUMS`, then the archive for your platform) | only when you run `seetok update`; these hosts are allowed only during that command | do not run it; `--offline` refuses it |
 | in | HTTP on `127.0.0.1:8742`, data routes behind the session token | `seetok`, `watch`, `serve` | do not run the server |
 
 Your machine never contacts the providers' pricing pages: only the project's `tools/pricefetch` reads them, in CI, and publishes the result through a reviewed pull request (decision D3). There is no tracing or any other outbound feature in 1.0.0.
+
+`seetok update` asks before changing anything. It replaces the binary only with the release archive for your platform whose SHA-256 matches the release's `SHA256SUMS`, and only after the new binary runs and reports the expected version (written next to the old one, then renamed over it). The SHA-256 check detects a corrupted or truncated download; it does not prove who published the release (`SHA256SUMS` comes from the same release). To check the signature too, verify `SHA256SUMS.sigstore.json` with cosign as described in the release notes, and install the archive by hand. Installs managed by mise are updated by mise; a container is updated by pulling the new image.
 
 Every outbound request goes through `internal/netclient`: host allow-list, `https` and `GET` only, no cookie jar, no `Authorization`, response size cap (2 MiB for the price table), `User-Agent: seetok/<version>`, and only host, status and duration are logged.
 

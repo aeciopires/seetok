@@ -4,12 +4,13 @@
 
 - [Install](#install)
   - [Pick a method](#pick-a-method)
-  - [Option 1: release binary](#option-1-release-binary)
-  - [Option 2: build from source with make](#option-2-build-from-source-with-make)
+  - [Option 1: mise](#option-1-mise)
+  - [Option 2: release binary](#option-2-release-binary)
+  - [Option 3: build from source with make](#option-3-build-from-source-with-make)
     - [Ubuntu](#ubuntu)
     - [macOS](#macos)
     - [Make targets you will use](#make-targets-you-will-use)
-  - [Option 3: Docker image from Docker Hub](#option-3-docker-image-from-docker-hub)
+  - [Option 4: Docker image from Docker Hub](#option-4-docker-image-from-docker-hub)
     - [Ubuntu with Docker Engine](#ubuntu-with-docker-engine)
     - [macOS with Colima](#macos-with-colima)
   - [Update](#update)
@@ -21,13 +22,35 @@
 
 | Method | Best for | Needs |
 |--------|----------|-------|
-| [Release binary](#option-1-release-binary) | Using seetok, nothing to build | `tar` |
-| [Build with make](#option-2-build-from-source-with-make) | Running the code of a branch or contributing | git, GNU make, Docker (or mise with `NATIVE=1`) |
-| [Docker image](#option-3-docker-image-from-docker-hub) | Keeping seetok in a container | Docker Engine (Ubuntu) or Colima (macOS) |
+| [mise](#option-1-mise) | The simplest install and update on Linux and macOS | [mise](https://mise.jdx.dev/) |
+| [Release binary](#option-2-release-binary) | Using seetok, nothing to build | `tar` |
+| [Build with make](#option-3-build-from-source-with-make) | Running the code of a branch or contributing | git, GNU make, Docker (or mise with `NATIVE=1`) |
+| [Docker image](#option-4-docker-image-from-docker-hub) | Keeping seetok in a container | Docker Engine (Ubuntu) or Colima (macOS) |
 
 Supported systems: Ubuntu 22.04, 24.04 and 26.04, macOS 14 and newer, amd64 and arm64. Windows is not supported.
 
-## Option 1: release binary
+## Option 1: mise
+
+[mise](https://mise.jdx.dev/) downloads the release archive for your system from GitHub Releases (its `github:` backend) and puts `seetok` on your `PATH`:
+
+```bash
+SEETOK_VERSION="1.0.0"
+mise use -g "github:aeciopires/seetok@${SEETOK_VERSION}"
+seetok version
+```
+
+Install mise first if needed: `curl https://mise.run | sh` on Ubuntu or `brew install mise` on macOS, then activate it in your shell (`echo 'eval "$(~/.local/bin/mise activate bash)"' >> ~/.bashrc` on Ubuntu, `echo 'eval "$(mise activate zsh)"' >> ~/.zshrc` on macOS) and open a new terminal.
+
+`mise use -g` records the version in mise's global configuration (`~/.config/mise/config.toml`). To pin seetok in a project instead, run `mise use` (without `-g`) in that folder, or add it to its `mise.toml`:
+
+```toml
+[tools]
+"github:aeciopires/seetok" = "1.0.0"
+```
+
+To update, run `seetok update` (it runs `mise use -g github:aeciopires/seetok@<new version>` after you confirm) or that `mise` command yourself; `mise use -g github:aeciopires/seetok@latest` also works.
+
+## Option 2: release binary
 
 ```bash
 v=1.0.0
@@ -46,7 +69,7 @@ On macOS, remove the quarantine flag once (the 1.0.0 binaries are not notarized)
 
 If `seetok` is not found, add `~/.local/bin` to your `PATH` (see the [macOS](#macos) step 3; on Ubuntu it is in the `PATH` after the next login once the folder exists). Then run `seetok`: it prints the address, gives the terminal back and keeps running in the background (logs in `/tmp/seetok.log`, stop it with `seetok stop`). Open the printed address ([getting started](getting-started.md)).
 
-## Option 2: build from source with make
+## Option 3: build from source with make
 
 Every target runs in pinned Docker containers by default, so Go does not need to be installed on the host. `make build` compiles for the host system (Linux or macOS) even when Go runs in the Linux container. With `NATIVE=1` the same targets use the tools pinned in `.mise.toml` instead of Docker.
 
@@ -130,7 +153,7 @@ Without Docker, build with Go from mise: `brew install mise`, `echo 'eval "$(mis
 | `make docker-build`, `make docker-run` | Builds the image `seetok:<VERSION>` locally and runs it with `~/.claude` mounted read-only |
 | `make help` | Every target |
 
-## Option 3: Docker image from Docker Hub
+## Option 4: Docker image from Docker Hub
 
 Image: [`aeciopires/seetok`](https://hub.docker.com/r/aeciopires/seetok), for `linux/amd64` and `linux/arm64`. More options (fixed token, Compose, serving a copied catalog) are in [docker.md](docker.md).
 
@@ -191,13 +214,40 @@ Notes for Colima:
 
 ## Update
 
-- **Binary**: download the new archive, or `git pull && git checkout <version> && make install`.
-- **Docker**: `docker pull aeciopires/seetok:<version>`, then `docker rm -f seetok` and run it again with the new tag. The `seetok-data` volume keeps the catalog.
+seetok never checks for updates on its own. Run, whenever you want:
+
+```bash
+seetok update            # shows the latest version and asks before updating
+seetok update --check    # only tells whether a new version exists
+seetok update --yes      # updates without asking (scripts)
+```
+
+```text
+Checking the latest release on GitHub…
+A new version is available: 1.0.0 → 1.0.1
+Release notes: https://github.com/aeciopires/seetok/releases/tag/1.0.1
+Replace /home/you/.local/bin/seetok with seetok 1.0.1? [y/N]: y
+Downloading seetok-1.0.1-linux-amd64.tar.gz…
+SHA-256 matches SHA256SUMS.
+seetok updated to 1.0.1.
+```
+
+What it does depends on how seetok was installed:
+
+| Installed with | `seetok update` |
+|----------------|-----------------|
+| mise | runs `mise use -g github:aeciopires/seetok@<new version>` |
+| Release binary, `make install`, `go install` | downloads the archive for your system, checks its SHA-256 against the release's `SHA256SUMS`, checks that the new binary runs and reports the new version, then replaces the old file (needs write access to its folder: use `sudo` for `/usr/local/bin`) |
+| Docker image | prints `docker pull aeciopires/seetok:<new version>`: pull it, then `docker rm -f seetok` and run it again with the new tag (the `seetok-data` volume keeps the catalog) |
+| A development build (`make build` from a branch) | prints the latest version; update with `git pull && make install` |
+
+If seetok is running in the background, restart it to use the new version: `seetok stop && seetok`. `seetok update` needs the network: it refuses to run with `--offline`. It contacts only GitHub Releases (`github.com`, which redirects to `release-assets.githubusercontent.com`), and only while the command runs ([security](security.md#network-surface)).
 
 ## Uninstall
 
 ```bash
 seetok stop                        # stop the background process first
+mise unuse -g github:aeciopires/seetok   # mise only: removes it from the config and prunes the install
 make uninstall                     # or: rm ~/.local/bin/seetok
 docker rm -f seetok && docker volume rm seetok-data   # Docker only
 seetok catalog delete              # optional, before removing the binary: erases seetok's history

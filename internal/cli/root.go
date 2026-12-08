@@ -170,7 +170,7 @@ stays in the foreground and logs to stdout.`,
 		Use: "stop", Short: "Stop the seetok running in the background", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return runStop(cmd, f) },
 	}
-	root.AddCommand(watch, serve, stop, collectCmd(f, addSourceFlags), exportCmd(f, addSourceFlags), pricesCmd(f),
+	root.AddCommand(watch, serve, stop, updateCmd(f), collectCmd(f, addSourceFlags), exportCmd(f, addSourceFlags), pricesCmd(f),
 		catalogCmd(f, addSourceFlags), doctorCmd(f), healthcheckCmd(f), versionCmd())
 	return root
 }

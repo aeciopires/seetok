@@ -177,7 +177,7 @@ The container works with `--read-only` (add `--tmpfs /tmp`).
 
 ## Privacy and security
 
-- No telemetry, no update check, no account, no upload. The only outbound requests are plain `GET`s for seetok's published price table on GitHub (at most every 30 days) and, when you display BRL, for the Banco Central do Brasil PTAX rate (at most every 6 hours). Pass `--offline` to turn them off.
+- No telemetry, no automatic update check, no account, no upload. The only outbound requests are plain `GET`s for seetok's published price table on GitHub (at most every 30 days) and, when you display BRL, for the Banco Central do Brasil PTAX rate (at most every 6 hours). Pass `--offline` to turn them off.
 - Every data request needs the session token (`X-Seetok-Token`); foreign `Host` headers and cross-origin `POST`s are rejected.
 - seetok never reads, asks for or stores credentials, API keys or cookies.
 - Publish the port on `127.0.0.1` as shown above. If you expose it on a network, read the server mode guide first: <https://github.com/aeciopires/seetok/blob/main/docs/server-mode.md>.

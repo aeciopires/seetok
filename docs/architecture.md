@@ -29,6 +29,7 @@ flowchart TB
     AGG --> SRV[HTTP server and API]
     AGG --> GEN[Static HTML / JSON export]
     NET[netclient allow-list] --> PRICES[Published price table and PTAX]
+    NET -.->|only seetok update| REL[GitHub Releases]
     PRICES --> PIPE
   end
   CC --> COL
@@ -62,6 +63,7 @@ flowchart TB
 | `internal/refresh` | watch loop |
 | `internal/doctor` | diagnostics |
 | `internal/netclient` | the only outbound HTTP client |
+| `internal/selfupdate` | `seetok update`: latest release, SHA-256 check, binary replacement |
 | `internal/observability` | slog and Prometheus text |
 | `web` | embedded UI: `web/src` (strict TypeScript) bundled by esbuild into the committed `web/dist/app.js`, Material 3 CSS, SVG icons |
 

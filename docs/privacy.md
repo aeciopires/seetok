@@ -28,7 +28,7 @@ No flag, configuration key or environment variable turns these off.
 4. **No credentials** are ever read, asked for, stored or sent. Cursor's `ItemTable` (secrets and auth tokens) is never queried.
 5. **Never-read files**: Claude Code's `history.jsonl`, `paste-cache/`, `file-history/`, `.credentials.json` and the like are never opened.
 6. **Read-only sources**: nothing in the tools' folders is ever written, renamed, locked or touched.
-7. **Network**: no telemetry. Only seetok's published price table on GitHub and, for BRL, the Banco Central do Brasil are contacted, with plain `GET`s that carry nothing about you. Your machine never contacts the providers' pricing pages. `--offline` turns them off.
+7. **Network**: no telemetry and no automatic update check. Only seetok's published price table on GitHub and, for BRL, the Banco Central do Brasil are contacted, with plain `GET`s that carry nothing about you; GitHub Releases is contacted only when you run `seetok update`. Your machine never contacts the providers' pricing pages. `--offline` turns them off.
 8. **Session token**: the dashboard's data routes need the per-start token, so other users and programs that can reach the port cannot read your usage.
 
 ## Project names

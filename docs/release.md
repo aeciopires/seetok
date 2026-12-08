@@ -57,6 +57,8 @@ git push origin main 1.0.0
 
 Wait for the `release` workflow, then check the GitHub Release: archives, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM.
 
+Keep the archive names `seetok-<VERSION>-<os>-<arch>.tar.gz` (with the binary at `seetok-<VERSION>-<os>-<arch>/seetok`) and `SHA256SUMS` stable: `seetok update` and mise's `github:` backend find the release by them, and `seetok update` reads the latest version from `releases/latest/download/SHA256SUMS`. A release must be marked "latest" on GitHub (the default of `gh release create`).
+
 If the `release` workflow fails before the GitHub Release exists, fix the cause in a pull request, merge it, then move the tag to the fixed `main` and push it again (nothing was published yet):
 
 ```bash

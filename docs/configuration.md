@@ -83,6 +83,8 @@ Custom paths are **added** to the default paths unless default paths are turned 
 | `catalog rebuild` | `--yes` |
 | `catalog delete` | `--yes` (delete all history: catalog and leftover snapshots; see [privacy](privacy.md#deleting-your-history)) |
 | `doctor` | `--json` |
+| `update` | `--check` (only check for a new release), `--yes` (update without asking); refused with `--offline` |
+| `stop` | none (stops the seetok running in the background) |
 | `healthcheck` | `--url`, `--timeout` (default `2s`) |
 | `version` | `--json` |
 

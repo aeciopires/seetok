@@ -65,7 +65,7 @@ Each tool is a pluggable "brick": adding another one does not change the rest of
 
 ## Privacy promise
 
-- No telemetry, no update check, no account, no upload. The only outbound requests are plain `GET`s for seetok's published price table on GitHub (at most every 30 days) and, when you display BRL, to the Banco Central do Brasil (at most every 6 hours). `--offline` turns them off.
+- No telemetry, no automatic update check, no account, no upload. The only outbound requests are plain `GET`s for seetok's published price table on GitHub (at most every 30 days), when you display BRL, to the Banco Central do Brasil (at most every 6 hours), and, only when you run `seetok update`, to GitHub Releases. `--offline` turns them off.
 - The dashboard listens on `127.0.0.1` only and every data request needs the session token.
 - seetok never reads, asks for or stores credentials.
 - Static exports hide project paths by default (`project-3f2a9c1e`); `--anonymize` also replaces session and project ids, and `--private` writes the file `0600`. Exports and backups hold no prompts or code but still show when you worked, models, costs and (backups) project paths: share them on purpose.
@@ -79,6 +79,7 @@ Details: [docs/privacy.md](docs/privacy.md) and [docs/security.md](docs/security
 |---------|---------|
 | `seetok` | Start in the background: collect, serve the dashboard on `127.0.0.1:8742` (prints the URL with its token), refresh every 5 minutes |
 | `seetok stop` | Stop the seetok running in the background |
+| `seetok update` | Check for a new release and, after you confirm, update seetok (`--check` only checks) |
 | `seetok watch` | Same as `seetok`, in the foreground (`Ctrl+C` stops it); used by the Docker image |
 | `seetok export` | Write the offline dashboard `seetok.html` (or `--format json`) |
 | `seetok collect --summary` | Collect once and print a table per period |
@@ -93,8 +94,9 @@ Every flag, environment variable and configuration key: [docs/configuration.md](
 
 ## Install
 
-Step by step for Ubuntu and macOS (release binary, build with `make`, Docker Hub image with Docker Engine or Colima): [docs/install.md](docs/install.md).
+Step by step for Ubuntu and macOS (mise, release binary, build with `make`, Docker Hub image with Docker Engine or Colima) and how to update: [docs/install.md](docs/install.md). To update later: `seetok update`.
 
+- **mise**: `mise use -g github:aeciopires/seetok@1.0.0` (Linux and macOS; [details](docs/install.md#option-1-mise)).
 - **Binaries**: Linux and macOS, amd64 and arm64, on the [Releases page](https://github.com/aeciopires/seetok/releases). Verify with `sha256sum -c SHA256SUMS` (Linux) or `shasum -a 256 -c SHA256SUMS` (macOS). On macOS, remove the quarantine flag once: `xattr -d com.apple.quarantine ./seetok`.
 - **Go**: `go install github.com/aeciopires/seetok/cmd/seetok@1.0.0`.
 - **From source**: `git clone https://github.com/aeciopires/seetok.git && cd seetok && make install` (needs git, GNU make and Docker; installs to `~/.local/bin`).
