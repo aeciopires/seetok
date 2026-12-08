@@ -32,7 +32,7 @@ func newServer(t *testing.T, mode string) (*httptest.Server, *testutil.Env) {
 	observability.DeclareSeetok(m)
 	s := &server.Server{
 		Catalog: e.Catalog, Config: e.Config, Prices: func() *pricing.Table { return e.Table },
-		PriceStatus: func() pricing.Status { return pricing.Status{} },
+		PriceStatus: func() pricing.Status { return downloadedPrices },
 		Rate:        func() currency.Status { return (&currency.Service{Display: "USD"}).Rate() },
 		Metrics:     m, Log: e.Log, Mode: mode, Token: testToken,
 	}
@@ -44,6 +44,10 @@ func newServer(t *testing.T, mode string) (*httptest.Server, *testutil.Env) {
 	t.Cleanup(ts.Close)
 	return ts, e
 }
+
+// downloadedPrices has a non-zero CacheAgeNS, which only a downloaded table sets.
+var downloadedPrices = pricing.Status{Version: "2026-12-06.1", Source: "downloaded",
+	DownloadedAt: time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC), CacheAgeNS: int64(90 * time.Minute)}
 
 const testToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
@@ -109,6 +113,21 @@ func TestRoutes(t *testing.T) {
 	_, body := get(t, ts, "/")
 	if strings.Contains(body, "<script>") || strings.Contains(body, "<style>") {
 		t.Error("served index must not inline scripts or styles")
+	}
+}
+
+// TestDatasetWithDownloadedPrices: encoding/json/v2 has no default format for
+// time.Duration, so a downloaded table used to turn the dataset into a 500.
+func TestDatasetWithDownloadedPrices(t *testing.T) {
+	ts, _ := newServer(t, "serve")
+	for _, path := range []string{"/api/v1/dataset", "/api/v1/prices"} {
+		resp, body := get(t, ts, path)
+		if resp.StatusCode != 200 {
+			t.Fatalf("GET %s = %d: %.200s", path, resp.StatusCode, body)
+		}
+		if !strings.Contains(body, `"cache_age_ns":5400000000000`) {
+			t.Errorf("GET %s: cache_age_ns missing or not in nanoseconds: %.300s", path, body)
+		}
 	}
 }
 

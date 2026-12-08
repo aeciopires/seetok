@@ -21,7 +21,7 @@ import (
 )
 
 // URL is the official pricing page (Markdown).
-const URL = "https://ai.google.dev/gemini-api/docs/pricing.md.txt"
+const URL = "https://aistudio.google.com/docs/pricing.md"
 
 // Fetcher parses the Gemini pricing page.
 type Fetcher struct{}

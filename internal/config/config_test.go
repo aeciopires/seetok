@@ -33,7 +33,7 @@ func TestDefaults(t *testing.T) {
 	if c.DataDir != "/home/u/seetok" || c.Catalog != "/home/u/seetok/catalog.db" {
 		t.Errorf("data dir %q catalog %q", c.DataDir, c.Catalog)
 	}
-	if c.Listen != DefaultListen || c.RefreshInterval != time.Minute || c.Currency != "USD" || c.Offline {
+	if c.Listen != DefaultListen || c.RefreshInterval != DefaultRefreshInterval || c.LogLevel != "error" || c.LogFile != "/tmp/seetok.log" || c.LogFileSet || c.Foreground || c.Currency != "USD" || c.Offline {
 		t.Errorf("defaults: %+v", c)
 	}
 	if c.ServerProjectNames != "basename" || c.ExportProjectNames != "hash" {
@@ -107,6 +107,33 @@ func TestPrecedence(t *testing.T) {
 			}
 			if msg := tc.check(c); msg != "" {
 				t.Error(msg)
+			}
+		})
+	}
+}
+
+// TestLogFilePrecedence: flag > SEETOK_LOG_FILE > log_file > /tmp/seetok.log.
+func TestLogFilePrecedence(t *testing.T) {
+	cfg := writeCfg(t, "log_file: ~/logs/from-file.log\n")
+	cases := []struct {
+		name  string
+		flags Flags
+		env   map[string]string
+		want  string
+	}{
+		{"default", Flags{}, nil, DefaultLogFile},
+		{"file", Flags{ConfigFile: &cfg}, nil, "/home/u/logs/from-file.log"},
+		{"env over file", Flags{ConfigFile: &cfg}, map[string]string{"SEETOK_LOG_FILE": "/from/env.log"}, "/from/env.log"},
+		{"flag over env", Flags{ConfigFile: &cfg, LogFile: new("/from/flag.log")}, map[string]string{"SEETOK_LOG_FILE": "/from/env.log"}, "/from/flag.log"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, err := load(tc.flags, env(tc.env), refs, "linux", "/home/u", 1000)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if c.LogFile != tc.want || c.LogFileSet != (tc.name != "default") {
+				t.Errorf("log file %q set=%v, want %q", c.LogFile, c.LogFileSet, tc.want)
 			}
 		})
 	}

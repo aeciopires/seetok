@@ -104,14 +104,16 @@ func TestSPDXHeaders(t *testing.T) {
 }
 
 // TestReleaseBinaryDeps: dev-only code (price fetchers, HTML parsing, the UI
-// bundler) is never linked into the release binary.
+// bundler, test helpers) is never linked into the release binary, nor
+// Sigstore's Go libraries (seetok update verifies bundles with the standard
+// library, plan D21).
 func TestReleaseBinaryDeps(t *testing.T) {
 	out, err := exec.Command("go", "list", "-deps", "github.com/aeciopires/seetok/cmd/seetok").Output()
 	if err != nil {
 		t.Skip("go list unavailable:", err)
 	}
 	for _, dep := range strings.Fields(string(out)) {
-		for _, bad := range []string{"/tools/", "golang.org/x/net/html", "evanw/esbuild", "go.opentelemetry.io"} {
+		for _, bad := range []string{"/tools/", "/testutil", "golang.org/x/net/html", "evanw/esbuild", "go.opentelemetry.io", "github.com/sigstore/"} {
 			if strings.Contains(dep, bad) {
 				t.Errorf("release binary links %s", dep)
 			}

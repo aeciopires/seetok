@@ -5,6 +5,7 @@
 - [Changelog](#changelog)
   - [\[1.0.0\] - 2026-12-06](#100---2026-12-06)
     - [Added](#added)
+    - [Fixed](#fixed)
     - [Security](#security)
 
 <!-- TOC -->
@@ -29,6 +30,20 @@ All notable changes to this project are documented in this file. The format is b
 - Distroless, non-root Docker image with a healthcheck; reproducible release archives with checksums, SBOM, provenance and a keyless signature.
 - Logo lockups centered in their rectangle (`docs/logo/seetok-*-centered.svg`), used by the README in both themes; upgrade checklist for dependencies, tools, CI and supported AI tools (`docs/maintenance.md`).
 - CI on GitHub Actions: `actions/checkout@v7` (needed for this SHA-256 repository), `actions/setup-go@v7`, `jdx/mise-action@v5`, `actions/attest-build-provenance@v4`, `sigstore/cosign-installer@v4.1.4` (no floating `v4` tag); the `ubuntu:26.04` container job is pinned by digest and installs `ca-certificates` and `git`. The `ci` workflow runs on pull requests and release tags, no longer on pushes to `main`.
+
+### Fixed
+
+These fixes went into 1.0.0 before its artifacts were republished on 2026-12-07 (see `docs/release.md`).
+
+- The dashboard answered HTTP 500 once a downloaded price table was in use: `encoding/json/v2` has no default format for `time.Duration`, so the price status (`cache_age_ns`) is now an `int64` of nanoseconds. A JSON encoding failure is now logged with its error class and a request id.
+- `make build` builds for the host system: on macOS it produced a Linux binary because Go ran in the Linux container. New `make install` and `make uninstall` (`PREFIX`, default `~/.local`).
+- The weekly `prices` workflow failed because Google moved its pricing page to `aistudio.google.com`, a host not in the fetcher's allow-list; the Google fetcher now reads <https://aistudio.google.com/docs/pricing.md>.
+- `seetok` (no subcommand) no longer holds the terminal: on a host it starts in the background, prints the dashboard URL, the PID and the log file, and returns; `seetok stop` stops it (`--foreground` or `SEETOK_FOREGROUND=1` keeps the old behavior; `seetok watch` is always in the foreground). On a host, logs go to `/tmp/seetok.log` by default (`0600`, rotated above 10 MiB; only a regular file of the user, never a symlink or FIFO; stderr with a notice when it cannot be used), changed with `--log-file`, `SEETOK_LOG_FILE` or `log_file` (new) in that order of precedence; in a container (`SEETOK_CONTAINER=1` in the image, or detected) seetok stays in the foreground and logs to stdout for `docker logs`. The session token never reaches the log.
+- Defaults: collection every 5 minutes (was 1 minute) and log level `error` (was `info`). The dashboard URL and the security warnings (listening beyond loopback, `--metrics-listen`) are printed on the terminal whatever the log level. The `--data-dir` help showed a wrong default; it is `~/seetok`.
+- The live dashboard shows the last and the next collection, with a countdown, next to **Refresh now**; data from a scheduled collection appears without reloading the page (the next status check runs right after the scheduled time, and again when the tab becomes visible).
+- `seetok update`: checks the latest GitHub release and, after confirmation (or `--yes`; `--check` only checks), updates seetok. It first verifies the release's keyless cosign (Sigstore) signature of `SHA256SUMS` inside the binary, offline and without cosign: it must come from this repository's `release` workflow for that tag. A binary from a release archive, `make install` or `go install` is replaced by the archive for its platform after its SHA-256 matches the signed `SHA256SUMS` and the new binary reports the expected version; an install managed by mise runs `mise use -g github:aeciopires/seetok@<version>`; in a container it prints the image to pull. seetok never checks for updates on its own; GitHub's hosts are allowed only while the command runs.
+- Install with mise: `mise use -g github:aeciopires/seetok@<version>`.
+- Installation guide for Ubuntu and macOS (`docs/install.md`): release binary, build with `make`, Docker Hub image with Docker Engine or Colima.
 
 ### Security
 

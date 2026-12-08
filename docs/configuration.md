@@ -32,9 +32,9 @@
 | `--config` | `SEETOK_CONFIG` | | see above |
 | `--data-dir` | `SEETOK_DATA_DIR` | `data_dir` | `~/seetok` (self-healing: deleted parts are rebuilt) |
 | `--catalog` | `SEETOK_CATALOG` | | `<data dir>/catalog.db` |
-| `--log-level` | `SEETOK_LOG_LEVEL` | `log_level` | `info` (`debug`, `warn`, `error`) |
+| `--log-level` | `SEETOK_LOG_LEVEL` | `log_level` | `error` (`debug`, `info`, `warn`); the dashboard URL is printed whatever the level |
 | `--log-format` | `SEETOK_LOG_FORMAT` | `log_format` | `json` (`text`) |
-| `--log-file` | | | stderr |
+| `--log-file` | `SEETOK_LOG_FILE` | `log_file` | `/tmp/seetok.log` (a regular file of yours, `0600`; stdout in a container unless set) |
 | `--quiet` | | | off (only errors) |
 | `--timezone` | `SEETOK_TIMEZONE` | `timezone` | system zone |
 | `--currency` | `SEETOK_CURRENCY` | `currency.display` | `USD` |
@@ -59,12 +59,15 @@ Custom paths are **added** to the default paths unless default paths are turned 
 | Flag | Env | Default |
 |------|-----|---------|
 | `--listen` | `SEETOK_LISTEN` | `127.0.0.1:8742` (next 20 ports tried when busy and not set explicitly) |
-| `--refresh-interval` (watch) | `SEETOK_REFRESH_INTERVAL` | `1m` (minimum `10s`, `0` = manual only) |
+| `--refresh-interval` (seetok, watch) | `SEETOK_REFRESH_INTERVAL` | `5m` (minimum `10s`, `0` = manual only) |
+| `--foreground` (seetok) | `SEETOK_FOREGROUND=1` | off: `seetok` starts in the background and gives the terminal back; `seetok watch` is always in the foreground |
 | `--metrics-listen` | | empty (`/metrics` on the main listener) |
 | `--max-concurrent-requests` | | `32` |
 | `--project-names` | | `basename` |
 | `--token-file` | `SEETOK_TOKEN_FILE` | a new random token at every start (a fixed token read once from a file, at least 32 characters) |
 | `--allowed-hosts` | | none (extra `Host` names beyond loopback) |
+
+`SEETOK_CONTAINER=1` (set in the Docker image) tells seetok it runs in a container: the default run stays in the foreground and logs go to stdout, where `docker logs` reads them. seetok also detects `/.dockerenv` and `/run/.containerenv`; `SEETOK_CONTAINER=0` turns the detection off.
 
 ## Command flags
 
@@ -80,6 +83,8 @@ Custom paths are **added** to the default paths unless default paths are turned 
 | `catalog rebuild` | `--yes` |
 | `catalog delete` | `--yes` (delete all history: catalog and leftover snapshots; see [privacy](privacy.md#deleting-your-history)) |
 | `doctor` | `--json` |
+| `update` | `--check` (only check for a new release), `--yes` (update without asking); refused with `--offline` |
+| `stop` | none (stops the seetok running in the background) |
 | `healthcheck` | `--url`, `--timeout` (default `2s`) |
 | `version` | `--json` |
 

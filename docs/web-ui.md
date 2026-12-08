@@ -3,6 +3,7 @@
 <!-- TOC -->
 
 - [Web UI](#web-ui)
+  - [Collection times](#collection-times)
   - [Views](#views)
   - [Numbers explained](#numbers-explained)
   - [Filters](#filters)
@@ -18,6 +19,17 @@ The same app runs in the live dashboard and in the offline export. It makes no n
 The UI is written in strict TypeScript (`web/src/`), with no framework, and bundled by esbuild at development time into the committed `web/dist/app.js`, which the binary embeds: nothing is built or downloaded at runtime.
 
 ![Sources view with the friendly cards](images/sources-dark.png)
+
+## Collection times
+
+In the live dashboard, next to the **Refresh now** button, the top bar shows:
+
+- **Last collection**: when the last collection finished and how long ago ("collecting now…" while one runs).
+- **Next collection**: when the next scheduled collection starts and a countdown ("manual only" with `--refresh-interval 0`).
+
+![Top bar of the live dashboard: last and next collection with the countdown, next to Refresh now](images/live-topbar-dark.png)
+
+Times are in your browser's time zone. The countdown and the "ago" text update every second. The page checks the server again right after the scheduled time and, when a collection brings new data, redraws the dashboard by itself: no reload (`F5`) is needed. The schedule does not move when you press **Refresh now**: the next scheduled collection still runs at the time shown. `seetok serve` shows only the last collection; the offline export shows when it was generated.
 
 ## Views
 

@@ -20,6 +20,10 @@ UID          := $(shell id -u)
 GID          := $(shell id -g)
 CACHE        := $(HOME)/.cache/seetok-docker
 NATIVE       ?=
+PREFIX       ?= $(HOME)/.local
+# Target of `make build`: the host, also when Go runs in the Linux container.
+HOST_OS      := $(shell uname -s | tr '[:upper:]' '[:lower:]')
+HOST_ARCH    := $(shell uname -m | sed -e 's/^x86_64$$/amd64/' -e 's/^aarch64$$/arm64/')
 
 LDFLAGS := -s -w \
 	-X github.com/aeciopires/seetok/internal/version.Version=$(VERSION) \
@@ -67,10 +71,23 @@ install-deps: ## Pull missing images, install missing mise tools, then check-dep
 	@$(MAKE) --no-print-directory check-deps
 
 ##@ Build
-.PHONY: build build-all release-archives release-checksums prices-snapshot
-build: $(CACHE) ## Build the binary for this host into bin/seetok
+.PHONY: build install uninstall build-all release-archives release-checksums release-verify-signature sigstore-root prices-snapshot
+build: $(CACHE) ## Build the binary for this host (Linux or macOS) into bin/seetok
 	@mkdir -p bin
+ifeq ($(NATIVE),1)
 	$(GO) build -trimpath -ldflags "$(LDFLAGS)" -o bin/seetok ./cmd/seetok
+else
+	$(DOCKER_RUN) -e CGO_ENABLED=0 -e GOOS=$(HOST_OS) -e GOARCH=$(HOST_ARCH) $(GOLANG_IMAGE) \
+		go build -trimpath -ldflags "$(LDFLAGS)" -o bin/seetok ./cmd/seetok
+endif
+
+install: build ## Install bin/seetok into $(PREFIX)/bin (default ~/.local/bin)
+	@mkdir -p "$(PREFIX)/bin"
+	install -m 0755 bin/seetok "$(PREFIX)/bin/seetok"
+	@echo "installed $(PREFIX)/bin/seetok"
+
+uninstall: ## Remove $(PREFIX)/bin/seetok (the catalog in ~/seetok is kept)
+	rm -f "$(PREFIX)/bin/seetok"
 
 build-all: $(CACHE) ## Cross-compile linux/darwin x amd64/arm64 (CGO_ENABLED=0, reproducible)
 	@mkdir -p $(DIST)
@@ -84,6 +101,12 @@ release-archives: build-all ## tar.gz per platform with LICENSE, README, notices
 
 release-checksums: ## SHA256SUMS of the release archives
 	@cd $(DIST) && sha256sum seetok-$(VERSION)-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+
+release-verify-signature: $(CACHE) ## Verify dist/SHA256SUMS.sigstore.json with the verifier of `seetok update` (release workflow)
+	$(GO) test -count=1 -run '^TestReleaseBundle$$' ./internal/selfupdate -args -release-dir=../../$(DIST) -release-version=$(VERSION) -test.v
+
+sigstore-root: $(CACHE) ## Refresh internal/selfupdate/trusted_root.json (Sigstore public trusted root embedded by `seetok update`)
+	$(GO) run -tags tools ./tools/sigstoreroot
 
 ##@ Prices (decision D3: only the project reads the official pages)
 .PHONY: prices-fetch prices-check

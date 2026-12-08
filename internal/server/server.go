@@ -85,12 +85,12 @@ func (s *Server) Handler() http.Handler {
 	}
 	route("GET /{$}", "/", s.index)
 	route("GET /app/{asset}", "/app", s.asset)
-	route("GET /healthz", "/healthz", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
+	route("GET /healthz", "/healthz", func(w http.ResponseWriter, _ *http.Request) { s.writeJSON(w, 200, map[string]string{"status": "ok"}) })
 	route("GET /readyz", "/readyz", s.readyz)
 	if s.Config.MetricsListen == "" {
 		route("GET /metrics", "/metrics", s.metrics)
 	}
-	route("GET /api/v1/version", "/api/v1/version", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, 200, version.Get()) })
+	route("GET /api/v1/version", "/api/v1/version", func(w http.ResponseWriter, _ *http.Request) { s.writeJSON(w, 200, version.Get()) })
 	route("GET /api/v1/tools", "/api/v1/tools", s.tools)
 	route("GET /api/v1/status", "/api/v1/status", s.status)
 	route("GET /api/v1/summary", "/api/v1/summary", s.summary)
@@ -224,10 +224,13 @@ func requestID() string {
 	return hex.EncodeToString(b)
 }
 
-func writeJSON(w http.ResponseWriter, code int, v any) {
+func (s *Server) writeJSON(w http.ResponseWriter, code int, v any) {
 	data, err := generator.EncodeJSON(v)
 	if err != nil {
-		writeError(w, 500, "internal error")
+		// Only the class: the message may quote JSON pointers built from map keys.
+		id := requestID()
+		s.Log.Error("response encode failed", "component", "server", "request_id", id, "error_class", fmt.Sprintf("%T", err))
+		writeError(w, 500, "internal error (request "+id+")")
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -293,7 +296,7 @@ func (s *Server) readyz(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 503, "catalog not ready")
 		return
 	}
-	writeJSON(w, 200, map[string]string{"status": "ready"})
+	s.writeJSON(w, 200, map[string]string{"status": "ready"})
 }
 
 func (s *Server) metrics(w http.ResponseWriter, _ *http.Request) {
@@ -304,7 +307,7 @@ func (s *Server) metrics(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) tools(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, 200, generator.ToolsOut(nil))
+	s.writeJSON(w, 200, generator.ToolsOut(nil))
 }
 
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
@@ -344,7 +347,7 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 		}
 		out["sources"] = src
 	}
-	writeJSON(w, 200, out)
+	s.writeJSON(w, 200, out)
 }
 
 // query parsing ------------------------------------------------------------
@@ -441,7 +444,7 @@ func (s *Server) summary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	sum := aggregate.Summarize(rows)
-	writeJSON(w, 200, map[string]any{"summary": sum, "cost": s.costOut(sum.CostPico), "timezone": q.tzName})
+	s.writeJSON(w, 200, map[string]any{"summary": sum, "cost": s.costOut(sum.CostPico), "timezone": q.tzName})
 }
 
 func (s *Server) timeseries(w http.ResponseWriter, r *http.Request) {
@@ -466,7 +469,7 @@ func (s *Server) timeseries(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	pts := aggregate.Series(rows, g, q.loc, s.Config.WeekStart, by)
-	writeJSON(w, 200, map[string]any{"granularity": g, "group_by": by, "timezone": q.tzName, "points": s.named(r.Context(), by, q, pts)})
+	s.writeJSON(w, 200, map[string]any{"granularity": g, "group_by": by, "timezone": q.tzName, "points": s.named(r.Context(), by, q, pts)})
 }
 
 // named replaces project ids by display names in grouped outputs.
@@ -522,7 +525,7 @@ func (s *Server) breakdown(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, m)
 	}
-	writeJSON(w, 200, map[string]any{"dimension": dim, "items": out})
+	s.writeJSON(w, 200, map[string]any{"dimension": dim, "items": out})
 }
 
 func page(r *http.Request) (int, int, error) {
@@ -582,7 +585,7 @@ func (s *Server) sessions(w http.ResponseWriter, r *http.Request) {
 	for _, it := range items {
 		out = append(out, map[string]any{"session": it, "project_name": names[it.ProjectID]})
 	}
-	writeJSON(w, 200, map[string]any{"page": p, "page_size": ps, "total": len(list), "items": out})
+	s.writeJSON(w, 200, map[string]any{"page": p, "page_size": ps, "total": len(list), "items": out})
 }
 
 func (s *Server) session(w http.ResponseWriter, r *http.Request) {
@@ -597,7 +600,7 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 404, "session not found")
 		return
 	}
-	writeJSON(w, 200, map[string]any{
+	s.writeJSON(w, 200, map[string]any{
 		"id": id, "summary": aggregate.Summarize(rows),
 		"models": aggregate.Breakdown(rows, "model"),
 		"hourly": aggregate.Series(rows, aggregate.Hour, q.loc, s.Config.WeekStart, ""),
@@ -619,7 +622,7 @@ func (s *Server) models(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, mo)
 	}
-	writeJSON(w, 200, map[string]any{"price_table": t.Version, "models": out})
+	s.writeJSON(w, 200, map[string]any{"price_table": t.Version, "models": out})
 }
 
 func (s *Server) sources(w http.ResponseWriter, r *http.Request) {
@@ -628,7 +631,7 @@ func (s *Server) sources(w http.ResponseWriter, r *http.Request) {
 		s.internal(w, r, err)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"sources": s.sourceOut(rows)})
+	s.writeJSON(w, 200, map[string]any{"sources": s.sourceOut(rows)})
 }
 
 func (s *Server) sourceOut(rows []catalog.SourceRow) []generator.SourceOut {
@@ -655,7 +658,7 @@ func (s *Server) prices(w http.ResponseWriter, _ *http.Request) {
 	if s.PriceStatus != nil {
 		st = s.PriceStatus()
 	}
-	writeJSON(w, 200, map[string]any{"version": t.Version, "layers": t.Layers, "published": st, "entries": entries})
+	s.writeJSON(w, 200, map[string]any{"version": t.Version, "layers": t.Layers, "published": st, "entries": entries})
 }
 
 func (s *Server) payloadOptions(q query, mode string) generator.Options {
@@ -691,7 +694,7 @@ func (s *Server) dataset(w http.ResponseWriter, r *http.Request) {
 		}
 		p.Sources = so
 	}
-	writeJSON(w, 200, p)
+	s.writeJSON(w, 200, p)
 }
 
 // MaxExport caps the size of /api/v1/export responses.
@@ -757,7 +760,7 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if id, running := s.Runner.Running(); running {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "a collection is already running", "snapshot_id": id})
+		s.writeJSON(w, http.StatusConflict, map[string]any{"error": "a collection is already running", "snapshot_id": id})
 		return
 	}
 	if l := s.Runner.Last(); l != nil {
@@ -769,12 +772,12 @@ func (s *Server) refresh(w http.ResponseWriter, r *http.Request) {
 	}
 	id, err := s.OnRefresh(context.WithoutCancel(r.Context()), "manual")
 	if errors.Is(err, pipeline.ErrRunning) {
-		writeJSON(w, http.StatusConflict, map[string]any{"error": "a collection is already running", "snapshot_id": id})
+		s.writeJSON(w, http.StatusConflict, map[string]any{"error": "a collection is already running", "snapshot_id": id})
 		return
 	}
 	if err != nil {
 		s.internal(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusAccepted, map[string]any{"snapshot_id": id})
+	s.writeJSON(w, http.StatusAccepted, map[string]any{"snapshot_id": id})
 }

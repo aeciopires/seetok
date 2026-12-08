@@ -23,7 +23,7 @@ seetok reads, read-only, the usage data AI coding tools keep locally (Claude Cod
 2. **Privacy (plan 7.6)**: decoders declare only metadata fields; never declare content fields (`content`, `text`, `prompt`, `title`, ...); never log a record, a line fragment or a decoder error message; the canary suite (`make test-privacy`) must pass.
 3. **Read-only sources**: never write, chmod, touch, lock or rename a tool's file. SQLite sources are read through `internal/sqlitesrc` snapshots with a statement allow-list.
 4. **No credentials ever**: never read, ask for, store or send API keys, cookies, tokens or keychain entries. No Cursor web API.
-5. **Network only through `internal/netclient`**: host allow-list (`raw.githubusercontent.com` for the published price table every 30 days, `olinda.bcb.gov.br` for PTAX every 6 hours), `GET` only, no cookies or `Authorization`, `--offline` disables everything. No tracing in 1.0.0.
+5. **Network only through `internal/netclient`**: host allow-list (`raw.githubusercontent.com` for the published price table every 30 days, `olinda.bcb.gov.br` for PTAX every 6 hours; `github.com` and GitHub's release-asset hosts only while the user runs `seetok update`, never on their own), `GET` only, no cookies or `Authorization`, `--offline` disables everything. No tracing in 1.0.0.
 6. **Never invent a price**: unknown model means `unknown_model` and a nil cost; unknown modifier means `partial`. Provider pricing pages are read only by `tools/pricefetch` (CI and `make prices-fetch`), never by the binary; no LiteLLM.
 7. **Session token**: every data route requires `X-Seetok-Token`; the token is printed only in the URL fragment and never logged.
 8. **No Ollama support**: records with provider `ollama` are skipped as `unsupported_provider`.

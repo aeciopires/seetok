@@ -25,7 +25,7 @@ Only the **project** reads the official pricing pages (decision D3). Dev-only fe
 |----------|-------------------------------------------------------------|
 | Anthropic | <https://platform.claude.com/docs/en/about-claude/pricing.md> |
 | OpenAI | <https://developers.openai.com/api/docs/pricing.md> |
-| Google | <https://ai.google.dev/gemini-api/docs/pricing.md.txt> |
+| Google | <https://aistudio.google.com/docs/pricing.md> |
 
 The same file is embedded in the binary and published at <https://raw.githubusercontent.com/aeciopires/seetok/main/internal/pricing/prices.yaml>. Three layers, the highest wins:
 

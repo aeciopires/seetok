@@ -13,7 +13,17 @@ seetok exposes endpoints you can plug into your own stack; it ships no compose f
 
 ## Logs
 
-`log/slog`, JSON by default (`--log-format text`), to stderr or `--log-file`, level `info` by default. Fields: `time`, `level`, `msg`, `component`, `snapshot_id`, `source_id`. Logs never contain content or the session token; paths appear only at `debug`, with your home as `~`.
+`log/slog`, JSON by default (`--log-format text`), level `error` by default (`--log-level info` for more). Where they go:
+
+| How seetok runs | Logs |
+|-----------------|------|
+| On a host (every command, background or not) | `/tmp/seetok.log` |
+| In a container (Docker image, Colima) | stdout: `docker logs seetok` |
+| `--log-file`, `SEETOK_LOG_FILE` or `log_file:` in `seetok.yaml` (in this order of precedence) | that file, also in a container |
+
+The log file is created `0600` and rotated to `.1` above 10 MiB when seetok starts. Because `/tmp` is shared, seetok only writes to a regular file that belongs to you: a symbolic link or FIFO is refused. If the default `/tmp/seetok.log` cannot be used (for example, another user on the same computer created it first), seetok logs to stderr and says so; set your own path with `--log-file`, `SEETOK_LOG_FILE` or `log_file`. A log file you set must be usable, or the command fails.
+
+ Fields: `time`, `level`, `msg`, `component`, `snapshot_id`, `source_id`. Logs never contain content or the session token; paths appear only at `debug`, with your home as `~`.
 
 ## Metrics
 

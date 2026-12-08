@@ -19,7 +19,7 @@ import (
 // flagSet holds every flag value; only flags that were set are applied.
 type flagSet struct {
 	configFile, dataDir, catalog, logLevel, logFormat, logFile, timezone, currency string
-	quiet, offline, noDefaultPaths                                                 bool
+	quiet, offline, noDefaultPaths, foreground                                     bool
 	tools                                                                          []string
 	listen, metricsListen, projectNames, tokenFile                                 string
 	refresh                                                                        time.Duration
@@ -47,6 +47,9 @@ func (f *flagSet) toConfig(cmd *cobra.Command) config.Flags {
 	out.Currency = strp("currency", &f.currency)
 	if ch("quiet") {
 		out.Quiet = &f.quiet
+	}
+	if fl.Lookup("foreground") != nil && ch("foreground") {
+		out.Foreground = &f.foreground
 	}
 	if ch("offline") {
 		out.Offline = &f.offline
@@ -98,8 +101,12 @@ func NewRoot() *cobra.Command {
 		Short: "See the tokens your AI coding tools use, 100% local",
 		Long: `seetok reads (read-only) the usage data that AI coding tools already keep on
 this computer, stores it in a local catalog and shows a dashboard of token
-consumption and estimated cost. Without a subcommand it collects, starts a
-loopback server, prints the dashboard URL and refreshes every minute.`,
+consumption and estimated cost. Without a subcommand it starts in the
+background: it collects, serves the dashboard on loopback, prints the URL,
+gives the terminal back and collects again every 5 minutes; ` + "`seetok stop`" + `
+stops it (--foreground keeps it attached). Logs go to /tmp/seetok.log
+(--log-file, SEETOK_LOG_FILE or log_file change it); in a container seetok
+stays in the foreground and logs to stdout.`,
 		Version:       version.Get().Version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -112,11 +119,11 @@ loopback server, prints the dashboard URL and refreshes every minute.`,
 	root.Flags().BoolP("version", "v", false, "print the version and exit")
 	pf := root.PersistentFlags()
 	pf.StringVar(&f.configFile, "config", "", "config file (default <config dir>/seetok/seetok.yaml; env SEETOK_CONFIG)")
-	pf.StringVar(&f.dataDir, "data-dir", "", "data directory (default /tmp/seetok-<uid>; env SEETOK_DATA_DIR)")
+	pf.StringVar(&f.dataDir, "data-dir", "", "data directory (default ~/seetok; env SEETOK_DATA_DIR)")
 	pf.StringVar(&f.catalog, "catalog", "", "catalog file (default <data dir>/catalog.db; env SEETOK_CATALOG)")
-	pf.StringVar(&f.logLevel, "log-level", "info", "log level: debug, info, warn, error")
+	pf.StringVar(&f.logLevel, "log-level", config.DefaultLogLevel, "log level: debug, info, warn, error (env SEETOK_LOG_LEVEL)")
 	pf.StringVar(&f.logFormat, "log-format", "json", "log format: json or text")
-	pf.StringVar(&f.logFile, "log-file", "", "write logs to this file instead of stderr")
+	pf.StringVar(&f.logFile, "log-file", "", "log file (default /tmp/seetok.log; stdout in a container; env SEETOK_LOG_FILE)")
 	pf.BoolVar(&f.quiet, "quiet", false, "only log errors")
 	pf.StringVar(&f.timezone, "timezone", "", "IANA timezone for periods (default: the system zone)")
 	pf.StringVar(&f.currency, "currency", "USD", "display currency (ISO 4217); BRL uses the BCB PTAX rate")
@@ -146,9 +153,10 @@ loopback server, prints the dashboard URL and refreshes every minute.`,
 	}
 	addSourceFlags(root)
 	addServerFlags(root, true)
+	root.Flags().BoolVar(&f.foreground, "foreground", false, "stay attached to the terminal instead of starting in the background (env SEETOK_FOREGROUND)")
 
 	watch := &cobra.Command{
-		Use: "watch", Short: "Collect, serve the dashboard and refresh every interval", Args: cobra.NoArgs,
+		Use: "watch", Short: "Collect, serve the dashboard and refresh every interval, in the foreground", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error { return runWatch(cmd, f, false) },
 	}
 	addSourceFlags(watch)
@@ -158,7 +166,11 @@ loopback server, prints the dashboard URL and refreshes every minute.`,
 		RunE: func(cmd *cobra.Command, _ []string) error { return runServe(cmd, f) },
 	}
 	addServerFlags(serve, false)
-	root.AddCommand(watch, serve, collectCmd(f, addSourceFlags), exportCmd(f, addSourceFlags), pricesCmd(f),
+	stop := &cobra.Command{
+		Use: "stop", Short: "Stop the seetok running in the background", Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error { return runStop(cmd, f) },
+	}
+	root.AddCommand(watch, serve, stop, updateCmd(f), collectCmd(f, addSourceFlags), exportCmd(f, addSourceFlags), pricesCmd(f),
 		catalogCmd(f, addSourceFlags), doctorCmd(f), healthcheckCmd(f), versionCmd())
 	return root
 }

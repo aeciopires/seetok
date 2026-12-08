@@ -60,7 +60,7 @@ func TestDefaultRunWatchAndSecondInstance(t *testing.T) {
 	root := NewRoot()
 	root.SetOut(out)
 	logf := filepath.Join(e.home, "watch.log")
-	root.SetArgs(append(append([]string{"--listen", "127.0.0.1:0", "--refresh-interval", "10s", "--metrics-listen", "127.0.0.1:0", "--log-file", logf}, e.args...), e.src()...))
+	root.SetArgs(append(append([]string{"--foreground", "--listen", "127.0.0.1:0", "--refresh-interval", "10s", "--metrics-listen", "127.0.0.1:0", "--log-file", logf}, e.args...), e.src()...))
 	done := make(chan error, 1)
 	go func() { done <- root.ExecuteContext(ctx) }()
 	url, tok := waitURL(t, out)
@@ -150,7 +150,7 @@ func TestNonLoopbackWarning(t *testing.T) {
 	logf := filepath.Join(e.home, "log.txt")
 	root := NewRoot()
 	root.SetOut(out)
-	args := append([]string{"--listen", "0.0.0.0:0", "--refresh-interval", "0", "--log-file", logf}, e.args...)
+	args := append([]string{"--foreground", "--listen", "0.0.0.0:0", "--refresh-interval", "0", "--log-file", logf, "--log-level", "warn"}, e.args...)
 	args = append(args[:len(args)-0:len(args)], e.src()...)
 	// --quiet would hide the warning: drop it.
 	for i, a := range args {
@@ -168,5 +168,9 @@ func TestNonLoopbackWarning(t *testing.T) {
 	data, _ := os.ReadFile(logf)
 	if !strings.Contains(string(data), "the session token is the only access control") {
 		t.Errorf("no warning in logs: %s", data)
+	}
+	// The warning reaches the terminal whatever the log level, like the URL.
+	if !strings.Contains(out.String(), "Warning: listening beyond loopback") {
+		t.Errorf("no warning on the terminal: %s", out.String())
 	}
 }

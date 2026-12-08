@@ -9,6 +9,7 @@
   - [Go modules](#go-modules)
   - [Container images and pinned tools](#container-images-and-pinned-tools)
   - [GitHub Actions and runners](#github-actions-and-runners)
+  - [Sigstore trusted root](#sigstore-trusted-root)
   - [Web UI and e2e toolchain (Node, TypeScript, esbuild, Playwright)](#web-ui-and-e2e-toolchain-node-typescript-esbuild-playwright)
   - [Supported AI tools (harnesses)](#supported-ai-tools-harnesses)
   - [Price table and exchange rate sources](#price-table-and-exchange-rate-sources)
@@ -80,6 +81,11 @@ Applies to every image and tool in `tools.mk` (golang, distroless, golangci-lint
 - [ ] New or removed runner labels (`ubuntu-*`, `*-arm`): update the `test` matrix and `docs/collectors/compatibility.md`.
 - [ ] `make check-ci-secrets`: still no `docker login`, `--push` or registry secret (CLAUDE.md rule 10).
 - [ ] Watch the first run on the pull request and on `main` after the merge (`gh run list`, `gh run view --log-failed`).
+- [ ] `sigstore/cosign-installer` or cosign: `seetok update` verifies the release bundle itself and supports Sigstore bundles with a Rekor v1 `hashedrekord` 0.0.1 entry and a signed entry timestamp (what `cosign sign-blob --bundle` writes today). Before a release, sign a test blob with the new cosign in a workflow or check its release notes: if it moves to Rekor v2 entries, ed25519 log keys or RFC 3161 timestamps only, the verifier in `internal/selfupdate/verify.go` needs the new format first. The `release` workflow runs `make release-verify-signature` after signing, so an unsupported bundle stops the release before publishing.
+
+## Sigstore trusted root
+
+- [ ] `make sigstore-root` refreshes `internal/selfupdate/trusted_root.json` (Fulcio CAs and Rekor keys that `seetok update` trusts) from `sigstore/root-signing` and checks that it still verifies the 1.0.0 release. Run it before each release and when Sigstore announces a key rotation; review `git diff` (new keys or CAs only, with `validFor` dates) before committing. A seetok built before a rotation cannot verify releases signed after it: users then install that release by hand once.
 
 ## Web UI and e2e toolchain (Node, TypeScript, esbuild, Playwright)
 
@@ -129,4 +135,7 @@ Add one line here whenever an upgrade breaks something non-obvious.
 - 2026-12-06: `actions/checkout@v5` cannot fetch a SHA-256 repository (`mismatched algorithms: client sha1; server sha256`); fixed with `actions/checkout@v7`.
 - 2026-12-06: Dependabot opens one pull request per action, and each one failed on unrelated breakage already on `main` (checkout and CA bundle). Fix `main` first, or apply all pending bumps in one branch; then close the Dependabot pull requests. Same day: `actions/setup-go@v7`, `jdx/mise-action@v5` (Node.js 24 runtime, 24h `minimum_release_age` default for the mise binary), `actions/attest-build-provenance@v4` (wrapper on `actions/attest`, same permissions) and `sigstore/cosign-installer@v4` (Cosign v3 needs `sign-blob --bundle`, already used).
 - 2026-12-06: `sigstore/cosign-installer` has no floating `v4` tag, so the `release` workflow of tag `1.0.0` failed at job setup (`unable to find version v4`); it is pinned to `v4.1.4`. The `release` workflow only runs on tags, so a pull request never exercises it: check its action refs by hand.
+- 2026-12-07: Google moved the Gemini pricing page from `ai.google.dev/gemini-api/docs/pricing.md.txt` to `aistudio.google.com/docs/pricing.md` (301). The fetcher's netclient refuses redirects to hosts outside its allow-list, so the `prices` workflow failed with `host not in the allow-list`; the fix is the new URL in the fetcher brick, never a wider allow-list. Check with `curl -sI <url>` which host a page ends on.
+- 2026-12-07: `encoding/json/v2` (Go 1.27) has no default representation for `time.Duration` and fails at encode time, so a `time.Duration` field in a JSON response made the dashboard answer 500 only when that field was set (a downloaded price table). Encode durations as `int64` nanoseconds and test the non-zero case.
 - 2026-12-06: the `ubuntu:26.04` container has no CA bundle, so `go test` failed with `x509: certificate signed by unknown authority`; fixed by installing `ca-certificates` first. The image has no `git` either, which `TestDockerPushScript` needs; it is installed in the same step.
+- 2026-12-07: `sigstore-go` would have verified release bundles in a few lines, but it links OpenTelemetry, gRPC and go-containerregistry into the binary (about 40 modules; plan forbids tracing and `TestReleaseBinaryDeps` rejects `go.opentelemetry.io`). `seetok update` verifies the bundle with the standard library instead (`internal/selfupdate/verify.go`), cross-checked with `cosign verify-blob` on the real 1.0.0 bundle. Go 1.27's `encoding/json/v2` matches field names case-sensitively: protobuf-JSON names such as `keyId` and `kindVersion` need explicit tags.

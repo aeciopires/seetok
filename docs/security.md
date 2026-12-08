@@ -19,9 +19,20 @@ To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 |-----------|------|------|-----------|
 | out | `GET raw.githubusercontent.com` (seetok's published price table) | last check older than 30 days; a failure is retried after 24 h | `--offline` |
 | out | `GET olinda.bcb.gov.br` (PTAX) | display currency BRL, rate older than 6 h | `--offline`, a user rate, or another currency |
+| out | `GET github.com` → `release-assets.githubusercontent.com` (latest release's `SHA256SUMS` and its signature `SHA256SUMS.sigstore.json`, then the archive for your platform) | only when you run `seetok update`; these hosts are allowed only during that command | do not run it; `--offline` refuses it |
 | in | HTTP on `127.0.0.1:8742`, data routes behind the session token | `seetok`, `watch`, `serve` | do not run the server |
 
 Your machine never contacts the providers' pricing pages: only the project's `tools/pricefetch` reads them, in CI, and publishes the result through a reviewed pull request (decision D3). There is no tracing or any other outbound feature in 1.0.0.
+
+`seetok update` asks before changing anything, and first verifies who published the release. The `release` workflow signs `SHA256SUMS` with keyless cosign (GitHub Actions OIDC, Sigstore's Fulcio CA and Rekor transparency log) and publishes the bundle `SHA256SUMS.sigstore.json`. seetok verifies that bundle itself, offline, with the Go standard library (no cosign or other tool, no extra network request): the certificate must chain to Sigstore's Fulcio CA, be issued by GitHub Actions to `https://github.com/aeciopires/seetok/.github/workflows/release.yml@refs/tags/<version>`, its key must have signed exactly this `SHA256SUMS`, and the Rekor entry for that signature must carry a timestamp signed by Rekor within the certificate's validity. Sigstore's public keys come from its trusted root, embedded in the binary at build time (`internal/selfupdate/trusted_root.json`, refreshed with `make sigstore-root`). If anything fails, nothing is asked or changed. Then the binary is replaced only with the release archive for your platform whose SHA-256 matches the signed `SHA256SUMS`, and only after the new binary runs and reports the expected version (written next to the old one, then renamed over it). Installs managed by mise are updated by mise after the same signature check; a container is updated by pulling the new image.
+
+To check a release by hand, with cosign installed:
+
+```bash
+cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+  --certificate-identity "https://github.com/aeciopires/seetok/.github/workflows/release.yml@refs/tags/<version>" \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+```
 
 Every outbound request goes through `internal/netclient`: host allow-list, `https` and `GET` only, no cookie jar, no `Authorization`, response size cap (2 MiB for the price table), `User-Agent: seetok/<version>`, and only host, status and duration are logged.
 
@@ -55,7 +66,7 @@ Every outbound request goes through `internal/netclient`: host allow-list, `http
 - Static binary (`CGO_ENABLED=0`), reproducible flags (`-trimpath`, `SOURCE_DATE_EPOCH`).
 - Every image pinned by version and digest (`tools.mk`); Renovate and Dependabot propose updates.
 - `govulncheck`, `trivy` (no HIGH/CRITICAL), `go-licenses` allow-list, `hadolint`, `shellcheck` in CI.
-- Releases: `SHA256SUMS` signed with keyless cosign, build provenance attestations, SBOM. The image is pushed locally with SBOM and provenance and can be signed with keyless cosign; CI holds no registry credential.
+- Releases: `SHA256SUMS` signed with keyless cosign (verified by `seetok update` before any update), build provenance attestations, SBOM. The image is pushed locally with SBOM and provenance and can be signed with keyless cosign; CI holds no registry credential.
 
 ## Review record (Phase 9)
 
