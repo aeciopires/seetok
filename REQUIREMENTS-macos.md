@@ -19,13 +19,15 @@ macOS 14 (Sonoma) and newer, on Apple silicon (arm64) and Intel (amd64).
 ## Tools
 
 ```bash
-# Docker Desktop (or a compatible runtime such as OrbStack or Colima)
-brew install make git mise
+brew install make git mise colima docker
+colima start --cpu 2 --memory 4 --vm-type vz --mount-type virtiofs   # or Docker Desktop / OrbStack
+echo 'export PATH="$(brew --prefix)/opt/make/libexec/gnubin:$PATH"' >> ~/.zshrc
 echo 'eval "$(mise activate zsh)"' >> ~/.zshrc
+exec zsh
 make install-deps
 ```
 
-macOS ships BSD make 3.81 as `make`; Homebrew's GNU make is `gmake`. Use `gmake` if `make` fails.
+macOS ships GNU make 3.81 as `make`, too old for the Makefile; the `gnubin` line above makes Homebrew's GNU make 4 the `make` (otherwise call it `gmake`). With Colima, keep the repository under `$HOME`: Colima shares only `$HOME` and `/tmp/colima` with containers by default. Installing seetok step by step: [docs/install.md](docs/install.md#macos).
 
 ## Running the macOS tests locally
 

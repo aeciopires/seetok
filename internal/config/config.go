@@ -23,7 +23,7 @@ import (
 // Defaults.
 const (
 	DefaultListen          = "127.0.0.1:8742"
-	DefaultRefreshInterval = time.Minute
+	DefaultRefreshInterval = 5 * time.Minute
 	MinRefreshInterval     = 10 * time.Second
 	DefaultPriceRefresh    = 720 * time.Hour
 	DefaultFXRefresh       = 6 * time.Hour
@@ -53,6 +53,7 @@ type File struct {
 	Listen          string                  `yaml:"listen,omitempty"`
 	LogLevel        string                  `yaml:"log_level,omitempty"`
 	LogFormat       string                  `yaml:"log_format,omitempty"`
+	LogFile         string                  `yaml:"log_file,omitempty"`
 	Currency        *CurrencySection        `yaml:"currency,omitempty"`
 	Pricing         *PricingSection         `yaml:"pricing,omitempty"`
 	Sources         map[string]SourceConfig `yaml:"sources,omitempty"`
@@ -104,7 +105,9 @@ type Config struct {
 	LogLevel           string
 	LogFormat          string
 	LogFile            string
+	LogFileSet         bool // LogFile came from a flag, the environment or the config file
 	Quiet              bool
+	Foreground         bool // default run: stay attached to the terminal
 	Currency           string
 	FXRefreshInterval  time.Duration
 	UserRates          map[string]UserRate
@@ -141,6 +144,7 @@ type Flags struct {
 	LogFormat       *string
 	LogFile         *string
 	Quiet           *bool
+	Foreground      *bool
 	Timezone        *string
 	Currency        *string
 	Offline         *bool
@@ -188,6 +192,13 @@ func DefaultConfigDir(goos, home string, env Env) string {
 	return filepath.Join(home, ".config", "seetok")
 }
 
+// DefaultLogLevel logs errors only; the dashboard URL is printed regardless.
+const DefaultLogLevel = "error"
+
+// DefaultLogFile is where seetok logs on a host unless --log-file,
+// SEETOK_LOG_FILE or log_file says otherwise (in a container: stdout).
+const DefaultLogFile = "/tmp/seetok.log"
+
 // DefaultDataDir is $HOME/seetok on every supported OS (plan 0.1, 2026-12-06).
 func DefaultDataDir(home string) string { return filepath.Join(home, "seetok") }
 
@@ -226,7 +237,8 @@ func load(f Flags, env Env, refs []ToolRef, goos, home string, uid int) (*Config
 		DataDir:            DefaultDataDir(home),
 		Listen:             DefaultListen,
 		RefreshInterval:    DefaultRefreshInterval,
-		LogLevel:           "info",
+		LogLevel:           DefaultLogLevel,
+		LogFile:            DefaultLogFile,
 		LogFormat:          "json",
 		Currency:           "USD",
 		FXRefreshInterval:  DefaultFXRefresh,
@@ -256,6 +268,9 @@ func load(f Flags, env Env, refs []ToolRef, goos, home string, uid int) (*Config
 	}
 	set(&c.LogLevel, file.LogLevel)
 	set(&c.LogFormat, file.LogFormat)
+	if file.LogFile != "" {
+		c.LogFile, c.LogFileSet = expandHome(file.LogFile, home), true
+	}
 	switch file.Network {
 	case "", "on":
 	case "off":
@@ -331,9 +346,19 @@ func load(f Flags, env Env, refs []ToolRef, goos, home string, uid int) (*Config
 		c.Listen, c.ListenExplicit = v, true
 	}
 	set(&c.LogLevel, env("SEETOK_LOG_LEVEL"))
+	if v := env("SEETOK_LOG_FILE"); v != "" {
+		c.LogFile, c.LogFileSet = expandHome(v, home), true
+	}
 	set(&c.LogFormat, env("SEETOK_LOG_FORMAT"))
 	set(&c.Currency, env("SEETOK_CURRENCY"))
 	set(&c.TokenFile, expandHome(env("SEETOK_TOKEN_FILE"), home))
+	if v := env("SEETOK_FOREGROUND"); v != "" {
+		b, err := strconv.ParseBool(v)
+		if err != nil {
+			return nil, fmt.Errorf("SEETOK_FOREGROUND: %w", err)
+		}
+		c.Foreground = b
+	}
 	if v := env("SEETOK_OFFLINE"); v != "" {
 		b, err := strconv.ParseBool(v)
 		if err != nil {
@@ -385,11 +410,14 @@ func load(f Flags, env Env, refs []ToolRef, goos, home string, uid int) (*Config
 	if f.LogFormat != nil {
 		c.LogFormat = *f.LogFormat
 	}
-	if f.LogFile != nil {
-		c.LogFile = *f.LogFile
+	if f.LogFile != nil && *f.LogFile != "" {
+		c.LogFile, c.LogFileSet = *f.LogFile, true
 	}
 	if f.Quiet != nil {
 		c.Quiet = *f.Quiet
+	}
+	if f.Foreground != nil {
+		c.Foreground = *f.Foreground
 	}
 	if f.Currency != nil {
 		c.Currency = *f.Currency

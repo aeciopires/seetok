@@ -57,6 +57,10 @@ Summary: 9 ok, 1 warning(s), 0 error(s), 1 missing
 | Cursor shows no tokens | Cursor keeps no billed usage locally | expected: Cursor shows activity |
 | "unsupported format" | a tool version changed its files | run `seetok doctor --json` and open an issue (template "Unsupported tool format") |
 | "another seetok process is writing this catalog" | a `seetok collect` or `watch` is running | wait, or use `seetok serve` |
+| Where are the logs? | `seetok` runs in the background | `/tmp/seetok.log` (only errors by default; `--log-level info` for more); in Docker: `docker logs seetok` |
+| "cannot use the log file /tmp/seetok.log" | the file belongs to another user of the computer, or is not a regular file | set your own path: `--log-file ~/seetok/seetok.log`, `SEETOK_LOG_FILE` or `log_file` in `seetok.yaml` |
+| "the background process stopped before the dashboard was ready" | the background seetok failed at startup | the message shows the last log lines; run `seetok --foreground` to see the error in the terminal |
+| `seetok` still running after closing the terminal | expected: it runs in the background | `seetok stop` |
 | Port 8742 busy | another program uses it | seetok picks the next free port and prints it; or `--listen 127.0.0.1:9000` |
 | "unsafe data directory" | the folder is a symlink, owned by another user or writable by others | `chmod 700` it or choose another `--data-dir` |
 | BRL amounts shown in USD | no PTAX rate yet (offline, or the BCB was unreachable) | `seetok prices update --fx`, or set a rate in `seetok.yaml` |

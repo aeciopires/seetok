@@ -68,6 +68,10 @@ func runWatch(cmd *cobra.Command, f *flagSet, defaultRun bool) error {
 		return err
 	}
 	defer a.close()
+	if defaultRun {
+		a.adoptReadyPipe()
+		defer a.closeReady()
+	}
 	ctx, stop := signalContext(cmd.Context())
 	defer stop()
 	rtPath := filepath.Join(a.cfg.DataDir, "instance.json")
@@ -76,15 +80,16 @@ func runWatch(cmd *cobra.Command, f *flagSet, defaultRun bool) error {
 		fmt.Fprintf(a.out, "seetok is already running.\nDashboard: %s#token=%s\n", rt.URL, rt.Token)
 		return nil
 	}
+	if defaultRun && a.ready == nil && a.shouldDetach() {
+		return a.detach(ctx)
+	}
 	if err := a.openCatalog(ctx, catalog.ReadWrite); err != nil {
 		if errors.Is(err, catalog.ErrLocked) && defaultRun {
 			return fmt.Errorf("%w (is `seetok collect` running?)", err)
 		}
 		return err
 	}
-	if !isLoopback(a.cfg.Listen) {
-		a.log.Warn(warnBeyondLoopback, "component", "server", "listen", a.cfg.Listen)
-	}
+	a.warnIfBeyondLoopback()
 	ln, err := listen(a.cfg.Listen, a.cfg.ListenExplicit)
 	if err != nil {
 		return err
@@ -103,6 +108,7 @@ func runWatch(cmd *cobra.Command, f *flagSet, defaultRun bool) error {
 	if err := serveAll(ctx, a, srv, ln, func() {
 		_ = server.WriteRuntime(rtPath, server.Runtime{PID: os.Getpid(), URL: url, Token: token, Version: version.Get().Version, StartedAt: time.Now().UTC()})
 		fmt.Fprintf(a.out, "Dashboard: %s#token=%s\n", url, token)
+		a.closeReady()
 		a.log.Info("dashboard ready", "component", "server", "url", url) // never the token
 		loop.Run(ctx)
 	}); err != nil {
@@ -119,6 +125,15 @@ const warnBeyondLoopback = "listening beyond loopback: the session token is the 
 	"unencrypted over the network; the dashboard reveals project names and usage. Prefer an SSH tunnel, or put it behind a TLS proxy " +
 	"that authenticates users"
 
+// warnIfBeyondLoopback shows warnBeyondLoopback on the terminal (whatever the
+// log level, like the URL) and logs it.
+func (a *app) warnIfBeyondLoopback() {
+	if !isLoopback(a.cfg.Listen) {
+		fmt.Fprintln(a.out, "Warning: "+warnBeyondLoopback+".")
+		a.log.Warn(warnBeyondLoopback, "component", "server", "listen", a.cfg.Listen)
+	}
+}
+
 func runServe(cmd *cobra.Command, f *flagSet) error {
 	a, err := newApp(cmd, f)
 	if err != nil {
@@ -130,9 +145,7 @@ func runServe(cmd *cobra.Command, f *flagSet) error {
 	if err := a.openCatalog(ctx, catalog.ReadOnly); err != nil {
 		return err
 	}
-	if !isLoopback(a.cfg.Listen) {
-		a.log.Warn(warnBeyondLoopback, "component", "server", "listen", a.cfg.Listen)
-	}
+	a.warnIfBeyondLoopback()
 	ln, err := listen(a.cfg.Listen, a.cfg.ListenExplicit)
 	if err != nil {
 		return err
@@ -167,6 +180,7 @@ func serveAll(ctx context.Context, a *app, srv *server.Server, ln net.Listener, 
 		if err != nil {
 			return err
 		}
+		fmt.Fprintln(a.out, "Warning: --metrics-listen serves /metrics without the session token.")
 		a.log.Warn("--metrics-listen serves /metrics without the session token", "component", "server", "listen", a.cfg.MetricsListen)
 		ms = &http.Server{Handler: srv.MetricsHandler(), ReadHeaderTimeout: 10 * time.Second}
 		go func() { errc <- ms.Serve(mln) }()

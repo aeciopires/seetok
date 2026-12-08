@@ -8,6 +8,7 @@
   - [Supported tags](#supported-tags)
   - [How to use this image](#how-to-use-this-image)
     - [Collect and serve the dashboard](#collect-and-serve-the-dashboard)
+    - [macOS with Colima](#macos-with-colima)
     - [Use a fixed session token](#use-a-fixed-session-token)
     - [Serve an existing catalog](#serve-an-existing-catalog)
     - [Docker Compose](#docker-compose)
@@ -78,9 +79,35 @@ docker logs seetok
 # Dashboard: http://127.0.0.1:8080/#token=3f9c...e41a
 ```
 
-Open it in your browser with the port you published (`8742` above): `http://127.0.0.1:8742/#token=...`. The dashboard refreshes every minute.
+Open it in your browser with the port you published (`8742` above): `http://127.0.0.1:8742/#token=...`. The dashboard refreshes every 5 minutes. The container stays in the foreground and logs to stdout (`docker logs seetok`; only errors by default, `-e SEETOK_LOG_LEVEL=info` for more).
 
-On macOS, Cursor keeps its data in `~/Library/Application Support/Cursor`; mount that folder instead of `~/.config/Cursor`.
+### macOS with Colima
+
+[Colima](https://github.com/abiosoft/colima) runs the image on macOS without Docker Desktop. Apple silicon pulls `linux/arm64`, Intel pulls `linux/amd64`:
+
+```bash
+brew install colima docker
+colima start --cpu 2 --memory 4 --vm-type vz --mount-type virtiofs
+
+docker run -d --name seetok -p 127.0.0.1:8742:8080 \
+  -v ~/.claude:/sources/claude:ro \
+  -v ~/.local/share/opencode:/sources/opencode:ro \
+  -v "$HOME/Library/Application Support/Cursor":/sources/cursor:ro \
+  -e SEETOK_CLAUDE_PATHS=/sources/claude \
+  -e SEETOK_OPENCODE_PATHS=/sources/opencode \
+  -e SEETOK_CURSOR_PATHS=/sources/cursor \
+  -e SEETOK_NO_DEFAULT_PATHS=1 \
+  -v seetok-data:/data \
+  aeciopires/seetok:1.0.0
+docker logs seetok
+```
+
+- Cursor keeps its data in `~/Library/Application Support/Cursor` on macOS (quote the path: it has a space). If OpenCode uses `~/Library/Application Support/opencode`, mount that folder instead.
+- Colima shares only `$HOME` and `/tmp/colima` with containers by default.
+- The `seetok-data` volume lives inside the Colima VM: `colima delete` erases it.
+- After a reboot: `colima start`, then `docker start seetok`, then `docker logs seetok` for the new token.
+
+Step by step (also building from source with `make` on Ubuntu and macOS): <https://github.com/aeciopires/seetok/blob/main/docs/install.md>.
 
 ### Use a fixed session token
 

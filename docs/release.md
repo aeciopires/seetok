@@ -11,6 +11,7 @@
   - [5. Verify](#5-verify)
   - [6. Finish](#6-finish)
   - [7. If something fails](#7-if-something-fails)
+  - [8. Republish a version (exceptional)](#8-republish-a-version-exceptional)
 
 <!-- TOC -->
 
@@ -66,7 +67,7 @@ make release                     # the CHANGELOG is already dated: no new commit
 git push origin 1.0.0
 ```
 
-Never move a tag after its GitHub Release or Docker image is published: release a new patch version instead.
+Do not move a tag after its GitHub Release or Docker image is published: release a new patch version instead. The only exception is described in [8. Republish a version](#8-republish-a-version-exceptional).
 
 ## 4. Image
 
@@ -98,3 +99,38 @@ docker buildx imagetools inspect aeciopires/seetok:latest   # same digest as :1.
 
 - Re-running `make docker-push` for the same tag is safe: the same tags are overwritten with an image built from the same commit.
 - Never push a tag that has no GitHub Release; never move `latest` to an older version.
+
+## 8. Republish a version (exceptional)
+
+Use this only right after a release, when almost nobody has downloaded it yet and a blocking bug must be fixed under the same version (done once, for 1.0.0 on 2026-12-07). Everything is replaced: the archives get new checksums and the image gets a new digest, so anyone who already downloaded the old artifacts must download them again. Otherwise release a patch version (`make bump-patch`).
+
+1. Merge the fixes into `main` through a pull request (CI green). If the CHANGELOG section is already dated, `make release` keeps it and only tags.
+2. Delete the GitHub Release and the tag, remote and local:
+
+   ```bash
+   gh release delete 1.0.0 --cleanup-tag --yes
+   git tag -d 1.0.0
+   git fetch --prune --prune-tags origin
+   ```
+
+3. Tag the fixed `main` and push the tag (sections [3](#3-release) and [4](#4-image)):
+
+   ```bash
+   git checkout main && git pull
+   make release                     # release-verify, then tag (no commit when the CHANGELOG is dated)
+   git push origin 1.0.0
+   gh run watch "$(gh run list --workflow release.yml -L 1 --json databaseId -q '.[0].databaseId')"
+   ```
+
+4. Replace the image (overwrites `:1.0.0` and `:latest`):
+
+   ```bash
+   git checkout 1.0.0
+   make docker-scan
+   make docker-push
+   make docker-sign                 # optional
+   git checkout main
+   ```
+
+5. Verify as in [5. Verify](#5-verify): `docker run --rm aeciopires/seetok:1.0.0 version` shows the new commit, and the digest of `:1.0.0` changed. The old provenance attestations and signatures stay on GitHub and Docker Hub, bound to the old digests; they do not apply to the new artifacts.
+6. Update the Docker Hub README ([6. Finish](#6-finish)).

@@ -4,6 +4,7 @@
 
 - [Docker](#docker)
   - [Run](#run)
+  - [macOS with Colima](#macos-with-colima)
   - [Image details](#image-details)
   - [Docker Hub description](#docker-hub-description)
 
@@ -28,7 +29,7 @@ docker run --rm -p 127.0.0.1:8742:8080 \
   aeciopires/seetok:1.0.0
 ```
 
-The container prints the dashboard address with its session token on stdout; read it with `docker logs <container>` and replace the port with the one you published (`8742` above). For a fixed token, mount a file and pass `--token-file`:
+The container stays in the foreground and writes its logs to stdout (only errors by default; `-e SEETOK_LOG_LEVEL=info` for more). It prints the dashboard address with its session token on stdout; read it with `docker logs <container>` and replace the port with the one you published (`8742` above). For a fixed token, mount a file and pass `--token-file`:
 
 ```bash
 openssl rand -hex 32 > ~/.seetok-token && chmod 600 ~/.seetok-token
@@ -45,6 +46,17 @@ docker run --rm -p 127.0.0.1:8742:8080 -v "$PWD/catalog:/data" aeciopires/seetok
 ```
 
 The container works with `--read-only` (add `--tmpfs /tmp`).
+
+## macOS with Colima
+
+The image runs on macOS through [Colima](https://github.com/abiosoft/colima) (no Docker Desktop needed):
+
+```bash
+brew install colima docker
+colima start --cpu 2 --memory 4 --vm-type vz --mount-type virtiofs
+```
+
+Then run the same command as above, with Cursor's macOS folder (quoted because of the space): `-v "$HOME/Library/Application Support/Cursor":/sources/cursor:ro`. Colima shares only `$HOME` and `/tmp/colima` with containers by default, and the `seetok-data` volume lives inside the Colima VM (`colima delete` erases it). Full walkthrough: [install.md](install.md#macos-with-colima).
 
 ## Image details
 

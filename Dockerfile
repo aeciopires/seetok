@@ -35,7 +35,8 @@ LABEL org.opencontainers.image.title="seetok" \
 COPY --from=build /out/seetok /seetok
 COPY --from=build /out/licenses /licenses
 COPY --from=build --chown=65532:65532 /out/data /data
-ENV SEETOK_LISTEN=:8080 \
+ENV SEETOK_CONTAINER=1 \
+    SEETOK_LISTEN=:8080 \
     SEETOK_DATA_DIR=/data \
     SEETOK_CATALOG=/data/catalog.db
 USER 65532:65532

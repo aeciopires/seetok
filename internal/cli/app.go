@@ -45,7 +45,11 @@ type app struct {
 	home    string
 	out     io.Writer
 	logFile *os.File
+	ready   *os.File // background child: pipe to the parent, closed once the URL is sent
 }
+
+// defaultLogFile is config.DefaultLogFile (a variable for tests).
+var defaultLogFile = config.DefaultLogFile
 
 // transport overrides the outbound transport (tests only; nil in production).
 var transport http.RoundTripper
@@ -87,13 +91,27 @@ func newApp(cmd *cobra.Command, f *flagSet) (*app, error) {
 	}
 	a := &app{cfg: cfg, out: cmd.OutOrStdout()}
 	a.home, _ = os.UserHomeDir()
+	// Logs (flag > env > config > default): the log file the user set; else
+	// stdout in a container, where `docker logs` reads them; else
+	// config.DefaultLogFile, falling back to stderr when it cannot be used
+	// (for example a file of another user in the shared /tmp).
 	var logw io.Writer = os.Stderr
-	if cfg.LogFile != "" {
-		lf, err := os.OpenFile(cfg.LogFile, os.O_WRONLY|os.O_CREATE|os.O_APPEND, 0o600)
+	switch {
+	case cfg.LogFileSet:
+		lf, err := openLogFile(cfg.LogFile)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("log file: %w", err)
 		}
 		a.logFile, logw = lf, lf
+	case inContainer():
+		logw = os.Stdout
+	default:
+		cfg.LogFile = defaultLogFile
+		if lf, err := openLogFile(cfg.LogFile); err == nil {
+			a.logFile, logw = lf, lf
+		} else {
+			fmt.Fprintf(os.Stderr, "seetok: cannot use the log file %s (%v); logging to stderr (set --log-file, SEETOK_LOG_FILE or log_file)\n", cfg.LogFile, err)
+		}
 	}
 	level := cfg.LogLevel
 	if cfg.Quiet && level != "debug" {

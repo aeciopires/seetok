@@ -47,12 +47,12 @@ type DownloadState struct {
 
 // Status describes the table in use for doctor, prices show and the UI.
 type Status struct {
-	Version      string        `json:"version"`
-	Source       string        `json:"source"` // embedded | downloaded
-	DownloadedAt time.Time     `json:"downloaded_at,omitzero"`
-	LastAttempt  time.Time     `json:"last_attempt,omitzero"`
-	LastError    string        `json:"last_error,omitempty"`
-	CacheAge     time.Duration `json:"cache_age_ns,omitzero"`
+	Version      string    `json:"version"`
+	Source       string    `json:"source"` // embedded | downloaded
+	DownloadedAt time.Time `json:"downloaded_at,omitzero"`
+	LastAttempt  time.Time `json:"last_attempt,omitzero"`
+	LastError    string    `json:"last_error,omitempty"`
+	CacheAgeNS   int64     `json:"cache_age_ns,omitzero"` // int64: json/v2 has no default time.Duration format
 }
 
 // Store manages the layers on disk: embedded table, downloaded cache and the
@@ -151,7 +151,7 @@ func (s *Store) Status() Status {
 		}
 	}
 	if !st.DownloadedAt.IsZero() {
-		out.CacheAge = s.now().Sub(st.DownloadedAt)
+		out.CacheAgeNS = int64(s.now().Sub(st.DownloadedAt))
 	}
 	return out
 }

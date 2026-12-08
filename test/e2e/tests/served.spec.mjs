@@ -38,7 +38,7 @@ function srcArgs(home) {
 
 test("watch: dashboard, refresh now picks up new data", async ({ page }) => {
   const dir = copyHome();
-  const { proc, url, token } = await start(["--offline", "--quiet", "--timezone", "UTC", "--data-dir", `${dir}/data`, "--listen", "127.0.0.1:0",
+  const { proc, url, token } = await start(["--foreground", "--offline", "--quiet", "--timezone", "UTC", "--data-dir", `${dir}/data`, "--listen", "127.0.0.1:0",
     "--refresh-interval", "0", ...srcArgs(`${dir}/home`)]);
   try {
     const g = await guard(page, url);
@@ -68,7 +68,7 @@ test("watch: dashboard, refresh now picks up new data", async ({ page }) => {
 
 test("empty home: friendly cards per tool; no token, no data", async ({ page, context }) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "seetok-empty-"));
-  const { proc, url, token } = await start(["--offline", "--quiet", "--data-dir", `${dir}/data`, "--listen", "127.0.0.1:0", "--no-default-paths"]);
+  const { proc, url, token } = await start(["--foreground", "--offline", "--quiet", "--data-dir", `${dir}/data`, "--listen", "127.0.0.1:0", "--no-default-paths"]);
   try {
     await guard(page, url);
     // Without the token the page shell loads but shows no data.
