@@ -31,4 +31,8 @@ PLAYWRIGHT_IMAGE  := mcr.microsoft.com/playwright:v$(PLAYWRIGHT_VERSION)-noble@s
 SHELLCHECK_IMAGE  := koalaman/shellcheck:v$(SHELLCHECK_VERSION)@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
 SYFT_IMAGE        := anchore/syft:v1.57.2@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
 NODE_IMAGE        := node:$(NODE_VERSION)-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
+# cosign for the optional `make docker-sign` (maintainer, local; NATIVE=1 runs
+# the same version through mise).
+COSIGN_VERSION    := 3.1.6
+COSIGN_IMAGE      := ghcr.io/sigstore/cosign/cosign:v$(COSIGN_VERSION)@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769
 BINFMT_IMAGE      := tonistiigi/binfmt:latest@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
