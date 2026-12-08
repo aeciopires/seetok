@@ -137,11 +137,18 @@ web-check: $(CACHE) ## The committed web/dist/app.js equals a fresh esbuild buil
 	@echo "web-check: ok"
 
 ##@ Quality
-.PHONY: fmt lint vet test test-race test-coverage test-privacy test-platform test-bricks fuzz bench bench-large vuln license-check notices fixtures-check opencode-fixture
+.PHONY: mod-download fmt lint vet test test-race test-coverage test-privacy test-platform test-bricks fuzz bench bench-large vuln license-check notices fixtures-check opencode-fixture
+mod-download: $(CACHE) ## Download every Go module into the cache, retrying transient proxy errors (lint and ci need it)
+	@for i in 1 2 3 4 5; do \
+		$(GO) mod download && exit 0; \
+		[ $$i -lt 5 ] || break; \
+		echo "go mod download failed (attempt $$i of 5), retrying in 15s"; sleep 15; \
+	done; echo "go mod download failed 5 times"; exit 1
+
 fmt: $(CACHE) ## Format Go code
 	$(GO) fmt ./...
 
-lint: $(CACHE) ## golangci-lint (incl. forbidigo rules) + SPDX headers + shellcheck
+lint: mod-download ## golangci-lint (incl. forbidigo rules) + SPDX headers + shellcheck
 	$(GOLANGCI) run ./...
 	$(GOLANGCI) run --build-tags no_cursor ./...
 	@scripts/check-spdx.sh
@@ -296,4 +303,4 @@ release: ## Maintainer: clean tree, release-verify, date CHANGELOG, commit, anno
 
 release-verify: ci build-all docker-build docker-scan ## Everything CI runs plus builds and the image scan
 
-ci: check-deps check-versions check-ci-secrets prices-check web-typecheck web-check lint vet test-race test-coverage test-privacy fixtures-check fuzz vuln license-check notices build-all docker-build docker-scan hadolint docs-lint mermaid-validate test-e2e-offline ## Everything CI runs
+ci: check-deps check-versions check-ci-secrets mod-download prices-check web-typecheck web-check lint vet test-race test-coverage test-privacy fixtures-check fuzz vuln license-check notices build-all docker-build docker-scan hadolint docs-lint mermaid-validate test-e2e-offline ## Everything CI runs
