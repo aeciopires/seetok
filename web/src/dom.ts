@@ -116,6 +116,21 @@ export function fmtDuration(ms: number): string {
   return Math.floor(m / 60) + " h " + (m % 60) + " min";
 }
 
+// fmtCountdown formats the time left until a moment: "42 s", "4 min 05 s",
+// "1 h 05 min".
+export function fmtCountdown(ms: number): string {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  if (sec < 60) return sec + " s";
+  const m = Math.floor(sec / 60);
+  if (m < 60) return m + " min " + String(sec % 60).padStart(2, "0") + " s";
+  return Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min";
+}
+
+// fmtStamp formats a moment as "Dec 7, 10:32:05 PM" (browser time zone).
+export function fmtStamp(iso: string): string {
+  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit" });
+}
+
 export function fmtAgo(date: string | undefined): string {
   if (!date) return "never";
   const sec = Math.max(0, Math.round((Date.now() - new Date(date).getTime()) / 1000));

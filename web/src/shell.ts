@@ -3,7 +3,7 @@
 // mode), JSON export of the view (optionally anonymized) and keyboard
 // shortcuts.
 
-import { h, s, clear, count, cssVar, download, fmtAgo, fmtInt, icon, snackbar, storageGet, storageSet } from "./dom";
+import { h, s, clear, count, cssVar, download, fmtAgo, fmtCountdown, fmtInt, fmtStamp, icon, snackbar, storageGet, storageSet, validDate } from "./dom";
 import { chipGroup, banner, card, dialog, emptyState, selectFilter } from "./components";
 import { S, DIMS, PRESETS, breakdown, dimLabel, range, readHash, series, sessions, setData, summary, toolsInData, writeHash } from "./state";
 import { api, apiStatus, Unauthorized } from "./api";
@@ -11,7 +11,7 @@ import { NAV, VIEWS } from "./views";
 import { renderWidget } from "./widgets/registry";
 import type { Dim, Payload, Session, Status } from "./types";
 
-const R = { status: null as Status | null, pollTimer: 0, lastSnapshot: null as number | null, refreshing: false, waitFor: 0 };
+const R = { status: null as Status | null, pollTimer: 0, tickTimer: 0, lastSnapshot: null as number | null, refreshing: false, waitFor: 0 };
 
 const mode = (): string => S.data?.meta.mode ?? "export";
 
@@ -35,11 +35,31 @@ function logo(): SVGElement {
     s("rect", { x: 2 + x * 14, y: 2 + y * 14, width: 12, height: 12, rx: 2.5, fill: c === "a" ? acc : on })));
 }
 
-function updatedIndicator(): HTMLElement {
+// collectionInfo shows the last collection and, on the live dashboard, the
+// next one with a countdown. tick() refreshes it every second in place.
+function collectionInfo(): HTMLElement {
   if (mode() === "export") return h("span", { class: "updated" }, "Data from " + new Date(S.data.meta.generated_at).toLocaleString("en-US"));
   const st = R.status;
-  const last = st?.last_snapshot?.finished_at;
-  return h("span", { class: "updated", id: "updated" }, st?.running ? "Collecting…" : last ? "Updated " + fmtAgo(last) : "Waiting for the first collection");
+  const fin = st?.last_snapshot?.finished_at;
+  const item = (label: string, iso: string | undefined, text: string): HTMLElement =>
+    h("span", { class: "ci-item" }, h("span", { class: "ci-label" }, label + ":"), " ", validDate(iso) ? h("time", { datetime: iso }, text) : h("span", null, text));
+  const last = !st ? "…" : st.running ? "collecting now…" : validDate(fin) ? `${fmtStamp(fin as string)} (${fmtAgo(fin)})` : "none yet";
+  const parts = [item("Last collection", st?.running ? undefined : fin, last)];
+  if (mode() === "watch") {
+    const nx = st?.next_collection;
+    let next = "…";
+    if (st && !st.refresh_interval_seconds) next = "manual only";
+    else if (st && validDate(nx)) {
+      const ms = Date.parse(nx as string) - Date.now();
+      next = `${fmtStamp(nx as string)} (${ms > 0 ? "in " + fmtCountdown(ms) : "due now"})`;
+    } else if (st) next = "after the first collection";
+    parts.push(item("Next collection", nx, next));
+  }
+  return h("div", { class: "collect-info", id: "collect-info" }, parts);
+}
+
+function tick(): void {
+  document.getElementById("collect-info")?.replaceWith(collectionInfo());
 }
 
 function topbar(): HTMLElement {
@@ -59,7 +79,7 @@ function topbar(): HTMLElement {
     ] : null,
     (Object.keys(DIMS) as Dim[]).map((d) => selectFilter(DIMS[d], opts(d), f[d], set(d))),
     h("span", { class: "spacer" }),
-    updatedIndicator(),
+    collectionInfo(),
     mode() === "watch" ? h("button", { class: "btn tonal", id: "refresh-btn", onclick: () => void refreshNow(), disabled: R.refreshing, title: "Refresh now (r)" },
       h("span", { class: R.refreshing ? "spin" : "" }, icon("refresh")), R.refreshing ? "Refreshing…" : "Refresh now") : null,
     h("button", { class: "icon-btn", title: "Export this view as JSON (e)", "aria-label": "Export this view as JSON", onclick: exportDialog }, icon("download")),
@@ -105,6 +125,7 @@ export function update(replaceHash = false): void {
 // tokenRequired replaces the page when the API refuses the session token.
 export function tokenRequired(): void {
   clearTimeout(R.pollTimer);
+  clearInterval(R.tickTimer);
   const app = document.getElementById("app") as HTMLElement;
   clear(app).append(h("main", { class: "token-required" }, h("section", { class: "card", "aria-label": "Session token required" },
     h("h1", null, icon("lock"), " Session token required"),
@@ -132,6 +153,11 @@ async function refreshNow(): Promise<void> {
 export async function pollStatus(): Promise<void> {
   clearTimeout(R.pollTimer);
   if (mode() === "export") return;
+  if (!R.tickTimer) {
+    R.tickTimer = window.setInterval(tick, 1000);
+    // Background tabs throttle timers: check again when the tab is shown.
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void pollStatus(); });
+  }
   try {
     const st = await api<Status>("/api/v1/status");
     R.status = st;
@@ -152,9 +178,12 @@ export async function pollStatus(): Promise<void> {
       R.refreshing = false;
       update(true);
     } else {
-      document.getElementById("updated")?.replaceWith(updatedIndicator());
+      tick();
     }
-    const every = st.running || R.refreshing ? 5000 : Math.max(5000, (st.refresh_interval_seconds || 60) * 1000);
+    // While a collection runs, every 5 s; otherwise right after the next
+    // scheduled collection starts (or every interval, at least 5 s).
+    let every = st.running || R.refreshing ? 5000 : Math.max(5000, (st.refresh_interval_seconds || 60) * 1000);
+    if (!st.running && validDate(st.next_collection)) every = Math.min(every, Math.max(2000, Date.parse(st.next_collection as string) - Date.now() + 1500));
     R.pollTimer = window.setTimeout(() => void pollStatus(), every);
   } catch (e) {
     if (e instanceof Unauthorized) return tokenRequired();

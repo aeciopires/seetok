@@ -175,6 +175,9 @@ label.check input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0;
 label.check input[disabled] + span { opacity: .7; }
 kbd { font-family: var(--md-ref-typeface-mono); border: 1px solid var(--md-sys-color-outline); border-radius: 4px; padding: 0 5px; }
 .updated { font: var(--md-sys-typescale-label-medium); color: var(--md-sys-color-on-surface-variant); }
+.collect-info { display: flex; flex-direction: column; gap: 2px; font: var(--md-sys-typescale-label-medium);
+  color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+.collect-info .ci-label { color: var(--md-sys-color-on-surface); }
 footer.foot { margin-top: 32px; font: var(--md-sys-typescale-body-small); color: var(--md-sys-color-on-surface-variant); }
 
 /* Responsive: navigation bar at the bottom on narrow screens */

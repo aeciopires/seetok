@@ -1,5 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { expect } from "@playwright/test";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+const BIN = path.resolve(".work/seetok");
+
+// start runs seetok and resolves with the base URL and the session token
+// printed as "Dashboard: <base>#token=<token>".
+export function start(args) {
+  return new Promise((resolve, reject) => {
+    const p = spawn(BIN, args, { stdio: ["ignore", "pipe", "pipe"] });
+    let out = "";
+    p.stdout.on("data", (d) => {
+      out += d;
+      const m = out.match(/Dashboard: (http:\/\/\S+\/)#token=([0-9a-f]{64})/);
+      if (m) resolve({ proc: p, url: m[1], token: m[2] });
+    });
+    p.on("exit", (code) => reject(new Error("seetok exited " + code + ": " + out)));
+  });
+}
+
+export function copyHome() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "seetok-e2e-"));
+  fs.cpSync(".work/home", path.join(dir, "home"), { recursive: true });
+  return dir;
+}
+
+export function srcArgs(home) {
+  return ["--no-default-paths", "--claude-path", `${home}/claude`, "--opencode-path", `${home}/opencode/sqlite-message`,
+    "--opencode-path", `${home}/opencode/sqlite-session-message`, "--opencode-path", `${home}/opencode/legacy`, "--cursor-path", `${home}/cursor`];
+}
 
 // guard blocks every request that is not file:, data: or blob: and records
 // console errors, page errors and CSP violations.

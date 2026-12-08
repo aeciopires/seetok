@@ -41,7 +41,7 @@ Dashboard: http://127.0.0.1:8742/#token=3f9c...e41a
 seetok runs in the background (PID 41235). Logs: /tmp/seetok.log. Stop it with: seetok stop
 ```
 
-seetok gives the terminal back and keeps running in the background. Open the whole address in your browser. The `#token=...` part is a session key created at every start, like Jupyter Notebook's: it stays in your browser (it is never sent in a request line or logged) and keeps your usage data away from other users and programs on this computer. The page removes it from the address bar at once. The first collection runs in the background; the page shows a progress bar and fills in when it ends. After that seetok checks for new data every 5 minutes (`--refresh-interval`); the **Refresh now** button does it immediately.
+seetok gives the terminal back and keeps running in the background. Open the whole address in your browser. The `#token=...` part is a session key created at every start, like Jupyter Notebook's: it stays in your browser (it is never sent in a request line or logged) and keeps your usage data away from other users and programs on this computer. The page removes it from the address bar at once. The first collection runs in the background; the page shows a progress bar and fills in when it ends. After that seetok checks for new data every 5 minutes (`--refresh-interval`); the top bar shows when the last collection ran and counts down to the next one, and the page updates by itself ([web UI](web-ui.md#collection-times)). The **Refresh now** button collects immediately.
 
 If port 8742 is busy, seetok uses the next free one and prints it. If seetok is already running, a second `seetok` prints the running address (with its token) and exits. Lost the address? Run `seetok` again.
 

@@ -162,7 +162,8 @@ export interface Status {
   mode: string;
   running: boolean;
   refresh_interval_seconds: number;
-  last_snapshot?: { id: number; finished_at?: string; events_new?: number; skipped?: number };
+  last_snapshot?: { id: number; started_at?: string; finished_at?: string; events_new?: number; skipped?: number };
+  next_collection?: string;
 }
 
 export type Dim = "tool" | "provider" | "model" | "project";
