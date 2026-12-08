@@ -44,10 +44,13 @@ func updateCmd(f *flagSet) *cobra.Command {
 		Use:   "update",
 		Short: "Check for a new seetok release and, after confirmation, update to it",
 		Long: `update checks the latest seetok release on GitHub. When it is newer, it
-shows the versions and asks for confirmation (or --yes) before updating:
-a binary installed from a release archive, make install or go install is
-replaced by the release archive for this platform, checked against the
-release's SHA256SUMS; a seetok installed by mise is updated with
+first verifies the release's keyless Sigstore (cosign) signature of
+SHA256SUMS inside seetok, with no external tool: it must come from the
+release workflow of aeciopires/seetok for that tag. Then it shows the
+versions and asks for confirmation (or --yes) before updating: a binary
+installed from a release archive, make install or go install is replaced by
+the release archive for this platform, checked against the signed
+SHA256SUMS; a seetok installed by mise is updated with
 ` + "`mise use -g github:aeciopires/seetok@<version>`" + `; in a container it only
 prints the image to pull. seetok never checks for updates on its own.`,
 		Args: cobra.NoArgs,
@@ -84,6 +87,10 @@ func runUpdate(cmd *cobra.Command, f *flagSet, yes, check bool) error {
 		fmt.Fprintf(a.out, "seetok %s is the latest version.\n", cur)
 		return nil
 	}
+	if err := selfupdate.Verify(ctx, a.net, rel); err != nil {
+		return fmt.Errorf("%w: update refused, nothing changed", err)
+	}
+	fmt.Fprintf(a.out, "Signature verified: SHA256SUMS of %s was signed by the release workflow of %s (Sigstore).\n", rel.Version, selfupdate.Repo)
 	fmt.Fprintf(a.out, "A new version is available: %s → %s\nRelease notes: %s\n", cur, rel.Version, rel.NotesURL())
 	exe, err := updateExe()
 	if err != nil {
@@ -128,7 +135,7 @@ func runUpdate(cmd *cobra.Command, f *flagSet, yes, check bool) error {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintln(a.out, "SHA-256 matches SHA256SUMS.")
+		fmt.Fprintln(a.out, "SHA-256 matches the signed SHA256SUMS.")
 		if err := selfupdate.Replace(ctx, exe, bin, rel.Version); err != nil {
 			return err
 		}

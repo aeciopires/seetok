@@ -224,20 +224,23 @@ seetok update --yes      # updates without asking (scripts)
 
 ```text
 Checking the latest release on GitHub…
+Signature verified: SHA256SUMS of 1.0.1 was signed by the release workflow of aeciopires/seetok (Sigstore).
 A new version is available: 1.0.0 → 1.0.1
 Release notes: https://github.com/aeciopires/seetok/releases/tag/1.0.1
 Replace /home/you/.local/bin/seetok with seetok 1.0.1? [y/N]: y
 Downloading seetok-1.0.1-linux-amd64.tar.gz…
-SHA-256 matches SHA256SUMS.
+SHA-256 matches the signed SHA256SUMS.
 seetok updated to 1.0.1.
 ```
+
+Before showing a new version, `seetok update` verifies the release's keyless cosign signature of `SHA256SUMS` itself, without cosign or any other tool: it must come from the `release` workflow of `aeciopires/seetok` for that tag ([security](security.md#network-surface)). If the signature does not verify, it stops with `release signature verification failed` and changes nothing; install the release by hand only after checking it, or open an issue.
 
 What it does depends on how seetok was installed:
 
 | Installed with | `seetok update` |
 |----------------|-----------------|
 | mise | runs `mise use -g github:aeciopires/seetok@<new version>` |
-| Release binary, `make install`, `go install` | downloads the archive for your system, checks its SHA-256 against the release's `SHA256SUMS`, checks that the new binary runs and reports the new version, then replaces the old file (needs write access to its folder: use `sudo` for `/usr/local/bin`) |
+| Release binary, `make install`, `go install` | downloads the archive for your system, checks its SHA-256 against the signed `SHA256SUMS`, checks that the new binary runs and reports the new version, then replaces the old file (needs write access to its folder: use `sudo` for `/usr/local/bin`) |
 | Docker image | prints `docker pull aeciopires/seetok:<new version>`: pull it, then `docker rm -f seetok` and run it again with the new tag (the `seetok-data` volume keeps the catalog) |
 | A development build (`make build` from a branch) | prints the latest version; update with `git pull && make install` |
 

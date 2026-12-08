@@ -50,12 +50,14 @@ sequenceDiagram
 
 ## 3. Release
 
+Before releasing, run `make sigstore-root`: it refreshes the Sigstore trusted root that `seetok update` embeds to verify signatures (commit it through a pull request if `git diff` shows a change; see `docs/maintenance.md`).
+
 ```bash
 make release                     # clean tree, release-verify, date CHANGELOG, commit, tag (never pushes)
 git push origin main 1.0.0
 ```
 
-Wait for the `release` workflow, then check the GitHub Release: archives, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM.
+Wait for the `release` workflow, then check the GitHub Release: archives, `SHA256SUMS`, `SHA256SUMS.sigstore.json`, SBOM. Right after signing, the workflow runs `make release-verify-signature`, which checks the new bundle with the same verifier `seetok update` uses, so a signature that installed binaries could not verify is never published.
 
 Keep the archive names `seetok-<VERSION>-<os>-<arch>.tar.gz` (with the binary at `seetok-<VERSION>-<os>-<arch>/seetok`) and `SHA256SUMS` stable: `seetok update` and mise's `github:` backend find the release by them, and `seetok update` reads the latest version from `releases/latest/download/SHA256SUMS`. A release must be marked "latest" on GitHub (the default of `gh release create`).
 

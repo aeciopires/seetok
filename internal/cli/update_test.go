@@ -9,6 +9,7 @@ import (
 	"compress/gzip"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -19,11 +20,13 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/aeciopires/seetok/internal/selfupdate"
+	"github.com/aeciopires/seetok/internal/testutil/sigstoretest"
 	"github.com/aeciopires/seetok/internal/version"
 )
 
 // fakeRelease serves release v for linux/amd64 like GitHub (redirect to the
-// asset host); the binary is a script that answers `-v`.
+// asset host); the binary is a script that answers `-v`. SHA256SUMS is
+// signed by a fake Sigstore that newFakeRelease installs as trusted root.
 type fakeRelease struct{ files map[string][]byte }
 
 func newFakeRelease(t *testing.T, v string) *fakeRelease {
@@ -38,9 +41,17 @@ func newFakeRelease(t *testing.T, v string) *fakeRelease {
 	_ = tw.Close()
 	_ = zw.Close()
 	sum := sha256.Sum256(buf.Bytes())
+	sums := []byte(hex.EncodeToString(sum[:]) + "  " + name + "\n")
+	sig := sigstoretest.New(t)
+	old := selfupdate.LoadTrustedRoot
+	selfupdate.LoadTrustedRoot = func() (*selfupdate.TrustedRoot, error) { return selfupdate.ParseTrustedRoot(sig.TrustedRoot()) }
+	t.Cleanup(func() { selfupdate.LoadTrustedRoot = old })
 	return &fakeRelease{files: map[string][]byte{
-		"/latest/download/SHA256SUMS": []byte(hex.EncodeToString(sum[:]) + "  " + name + "\n"),
+		"/latest/download/SHA256SUMS": sums,
 		"/download/" + v + "/" + name: buf.Bytes(),
+		"/download/" + v + "/" + selfupdate.BundleName: sig.Bundle(sums, sigstoretest.Options{
+			SAN: selfupdate.ReleaseIdentity(v).SAN,
+		}),
 	}}
 }
 
@@ -101,7 +112,7 @@ func TestUpdateBinary(t *testing.T) {
 	upd := append([]string{"update"}, e.args...)
 	// Declined: nothing changes.
 	out, err := runIn(t, "n\n", upd...)
-	if err != nil || !strings.Contains(out, "1.0.0 → 1.0.1") || !strings.Contains(out, "Replace "+exe) || !strings.Contains(out, "Update canceled") {
+	if err != nil || !strings.Contains(out, "Signature verified") || !strings.Contains(out, "1.0.0 → 1.0.1") || !strings.Contains(out, "Replace "+exe) || !strings.Contains(out, "Update canceled") {
 		t.Fatalf("declined: %v %q", err, out)
 	}
 	if b, _ := os.ReadFile(exe); string(b) != "old" {
@@ -156,5 +167,29 @@ func TestUpdateMiseAndContainer(t *testing.T) {
 	out, err = runIn(t, "", append([]string{"update", "--yes"}, e.args...)...)
 	if err != nil || !strings.Contains(out, "docker pull aeciopires/seetok:1.0.1") || ran != nil {
 		t.Fatalf("container: %v %q", err, out)
+	}
+}
+
+// TestUpdateRefusesBadSignature: a SHA256SUMS that does not match its
+// Sigstore bundle (or no bundle) stops the update before any question.
+func TestUpdateRefusesBadSignature(t *testing.T) {
+	exe := filepath.Join(t.TempDir(), "seetok")
+	e := updateEnv(t, "1.0.0", "1.0.1", exe)
+	fr, ok := transport.(*fakeRelease)
+	if !ok {
+		t.Fatal("transport is not the fake release")
+	}
+	upd := append([]string{"update", "--yes"}, e.args...)
+	fr.files["/latest/download/SHA256SUMS"] = append(fr.files["/latest/download/SHA256SUMS"], "# tampered\n"...)
+	out, err := runIn(t, "", upd...)
+	if !errors.Is(err, selfupdate.ErrSignature) || strings.Contains(out, "[y/N]") || strings.Contains(out, "A new version") {
+		t.Fatalf("tampered: %v %q", err, out)
+	}
+	delete(fr.files, "/download/1.0.1/"+selfupdate.BundleName)
+	if _, err := runIn(t, "", upd...); !errors.Is(err, selfupdate.ErrSignature) {
+		t.Fatalf("no bundle: %v", err)
+	}
+	if b, _ := os.ReadFile(exe); string(b) != "old" {
+		t.Fatal("binary changed despite a bad signature")
 	}
 }

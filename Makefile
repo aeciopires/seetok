@@ -71,7 +71,7 @@ install-deps: ## Pull missing images, install missing mise tools, then check-dep
 	@$(MAKE) --no-print-directory check-deps
 
 ##@ Build
-.PHONY: build install uninstall build-all release-archives release-checksums prices-snapshot
+.PHONY: build install uninstall build-all release-archives release-checksums release-verify-signature sigstore-root prices-snapshot
 build: $(CACHE) ## Build the binary for this host (Linux or macOS) into bin/seetok
 	@mkdir -p bin
 ifeq ($(NATIVE),1)
@@ -101,6 +101,12 @@ release-archives: build-all ## tar.gz per platform with LICENSE, README, notices
 
 release-checksums: ## SHA256SUMS of the release archives
 	@cd $(DIST) && sha256sum seetok-$(VERSION)-*.tar.gz > SHA256SUMS && cat SHA256SUMS
+
+release-verify-signature: $(CACHE) ## Verify dist/SHA256SUMS.sigstore.json with the verifier of `seetok update` (release workflow)
+	$(GO) test -count=1 -run '^TestReleaseBundle$$' ./internal/selfupdate -args -release-dir=../../$(DIST) -release-version=$(VERSION) -test.v
+
+sigstore-root: $(CACHE) ## Refresh internal/selfupdate/trusted_root.json (Sigstore public trusted root embedded by `seetok update`)
+	$(GO) run -tags tools ./tools/sigstoreroot
 
 ##@ Prices (decision D3: only the project reads the official pages)
 .PHONY: prices-fetch prices-check

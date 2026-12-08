@@ -2,8 +2,10 @@
 // Copyright (C) 2026 Aecio Pires
 
 // Package selfupdate implements `seetok update`: find the latest GitHub
-// release, download the archive for this platform, check it against the
-// release's SHA256SUMS and replace the running binary. It runs only on
+// release, check the release's keyless Sigstore signature of SHA256SUMS
+// (offline, against the trusted root built into seetok), download the archive
+// for this platform, check it against SHA256SUMS and replace the running
+// binary. It runs only on
 // demand; nothing here is called by the dashboard or the collectors.
 package selfupdate
 
@@ -42,6 +44,7 @@ var Hosts = []string{"github.com", "release-assets.githubusercontent.com", "obje
 // Size caps.
 const (
 	MaxSumsBytes    = 64 << 10
+	MaxBundleBytes  = 256 << 10
 	MaxArchiveBytes = 64 << 20
 	MaxBinaryBytes  = 128 << 20
 )
@@ -49,10 +52,14 @@ const (
 // ErrNoAsset is returned when the release has no archive for this platform.
 var ErrNoAsset = errors.New("no release archive for this platform")
 
+// BundleName is the release asset with the Sigstore bundle of SHA256SUMS.
+const BundleName = "SHA256SUMS.sigstore.json"
+
 // Release is the latest published release.
 type Release struct {
 	Version string
 	Sums    map[string]string // archive name -> lowercase hex SHA-256
+	Raw     []byte            // SHA256SUMS as published (what is signed)
 }
 
 // NotesURL is the release page.
@@ -75,7 +82,7 @@ func Latest(ctx context.Context, c *netclient.Client) (Release, error) {
 
 // ParseSums parses a SHA256SUMS file ("<hex>  <name>" per line).
 func ParseSums(data []byte) (Release, error) {
-	r := Release{Sums: map[string]string{}}
+	r := Release{Sums: map[string]string{}, Raw: data}
 	sc := bufio.NewScanner(bytes.NewReader(data))
 	for sc.Scan() {
 		f := strings.Fields(sc.Text())
@@ -100,6 +107,24 @@ func ParseSums(data []byte) (Release, error) {
 		return Release{}, errors.New("SHA256SUMS lists no seetok archive")
 	}
 	return r, nil
+}
+
+// LoadTrustedRoot returns the Sigstore trusted root (a variable for tests).
+var LoadTrustedRoot = EmbeddedTrustedRoot
+
+// Verify downloads the release's Sigstore bundle and checks, offline, that
+// SHA256SUMS was signed by this repository's release workflow for the tag
+// r.Version. Every error wraps ErrSignature.
+func Verify(ctx context.Context, c *netclient.Client, r Release) error {
+	tr, err := LoadTrustedRoot()
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrSignature, err)
+	}
+	bundle, err := c.Get(ctx, BaseURL+"/download/"+r.Version+"/"+BundleName, MaxBundleBytes)
+	if err != nil {
+		return fmt.Errorf("%w: download %s: %w", ErrSignature, BundleName, err)
+	}
+	return tr.VerifyBundle(r.Raw, bundle, ReleaseIdentity(r.Version))
 }
 
 // Compare compares two x.y.z versions numerically. ok is false when one of
