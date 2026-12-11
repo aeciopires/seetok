@@ -3,6 +3,8 @@
 <!-- TOC -->
 
 - [Changelog](#changelog)
+  - [Unreleased](#unreleased)
+    - [Changed](#changed)
   - [\[1.0.0\] - 2026-12-06](#100---2026-12-06)
     - [Added](#added)
     - [Fixed](#fixed)
@@ -11,6 +13,14 @@
 <!-- TOC -->
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). Versions have no `v` prefix.
+
+## [Unreleased]
+
+### Changed
+
+- Go 1.27.4 -> 1.27.5 (`tools.mk`, `.mise.toml`, `go.mod`, the `golang:1.27.5-bookworm` image pinned by digest and `go-version` in the CI and prices workflows).
+- Go modules: `modernc.org/libc` 1.83.1, `modernc.org/memory` 1.13.1, `golang.org/x/sys` 0.51.0, `spf13/pflag` 1.1.0, `ncruces/go-strftime` 1.2.0 (`THIRD_PARTY_NOTICES.md` regenerated).
+- Pinned tools and images: golangci-lint 2.16.0, Node 26.15.0 (`node:26.15.0-bookworm-slim` and `.mise.toml`) and the new digest of the republished `hadolint/hadolint:v2.16.1` tag.
 
 ## [1.0.0] - 2026-12-06
 
