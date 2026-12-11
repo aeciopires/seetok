@@ -6,7 +6,7 @@ ARG GOLANG_IMAGE=golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac
 ARG DISTROLESS_IMAGE=gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
 
 FROM ${GOLANG_IMAGE} AS build
-ARG VERSION=1.0.0
+ARG VERSION=1.0.1
 ARG COMMIT=unknown
 ARG BUILD_DATE=unknown
 ARG SOURCE_DATE_EPOCH=0
@@ -21,7 +21,7 @@ RUN CGO_ENABLED=0 go build -trimpath -buildvcs=false \
  && cp LICENSE THIRD_PARTY_NOTICES.md /out/licenses/
 
 FROM ${DISTROLESS_IMAGE}
-ARG VERSION=1.0.0
+ARG VERSION=1.0.1
 ARG COMMIT=unknown
 ARG BUILD_DATE=unknown
 LABEL org.opencontainers.image.title="seetok" \
